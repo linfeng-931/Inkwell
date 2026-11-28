@@ -47,14 +47,21 @@ public class SaveState : GroundedState
         if (distanceX <= stopDistance)
         {
             manager.rig.linearVelocity = new Vector3(0, manager.rig.linearVelocity.y, 0);
-            manager.FaceTowards(targetPos);
-            
+            //manager.FaceTowards(targetPos);
+
+            Vector3 exactPos = manager.transform.position;
+            exactPos.x = targetPos.x;
+            manager.rig.position = exactPos;
+            manager.transform.position = exactPos;
+
+            manager.HandleTurning(true);
+
             StartSavingAnimation();
         }
         else
         {
             float direction = targetPos.x > manager.transform.position.x ? 1f : -1f;
-            manager.rig.linearVelocity = new Vector3(direction * manager.walkSpeed, manager.rig.linearVelocity.y, 0);
+            manager.rig.linearVelocity = new Vector3(direction * 1.0f, manager.rig.linearVelocity.y, 0);
             manager.HandleTurning(direction > 0);
             manager.animator.Play(PlayerAnimateHash.Walk);
         }
