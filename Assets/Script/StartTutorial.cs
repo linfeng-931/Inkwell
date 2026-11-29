@@ -85,7 +85,7 @@ public class StartTutorial : MonoBehaviour
         }
 
         yield return StartCoroutine(TransitionSequence(playerSpawn.position));
-        DisplayHint("A D鍵進行移動,空白鍵進行跳躍", 4f);
+        DisplayHint("A D鍵進行移動,空白鍵進行跳躍", 4.5f);
 
         bool pressedA = false;
         bool pressedD = false;
@@ -103,10 +103,10 @@ public class StartTutorial : MonoBehaviour
         }
         onAllMovementFinished?.Invoke();
 
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(2f);
 
 
-        DisplayHint("按下 Shift 來化作墨水穿梭地形,此技能會消耗墨水", 4f);
+        DisplayHint("按下 Shift 來化作墨水穿梭地形,此技能會消耗墨水", 4.5f);
 
         bool pressedShift = false;
 
@@ -117,9 +117,9 @@ public class StartTutorial : MonoBehaviour
         }
         onAllShiftFinished?.Invoke();
 
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(2f);
 
-        DisplayHint("消耗的墨水可藉由移動來回復,試著將墨水補滿吧", 4f);
+        DisplayHint("消耗的墨水可藉由移動和停止來回復,試著將墨水補滿吧", 4.5f);
         PlayerController playerController = MapManager.Instance.player.GetComponent<PlayerController>();
         float maxEnergy = playerController.playerEnergy.maxEnergy;
 
@@ -130,23 +130,23 @@ public class StartTutorial : MonoBehaviour
 
         onEnergyFilled?.Invoke();
 
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(2f);
 
         yield return StartCoroutine(TransitionSequence(playerSpawn.position));
-        DisplayHint("按下左鍵進行攻擊", 4);
+        DisplayHint("按下左鍵進行攻擊", 4.5f);
 
         yield return new WaitForSeconds(1f);
         SpawnEnemies();
 
         yield return new WaitUntil(() => aliveEnemies.Count == 0);
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(2f);
 
-        if (playerController.playerHealth != null)
-        {
-            playerController.playerHealth.ResetHealth();
-        }
+        //if (playerController.playerHealth != null)
+        //{
+        //    playerController.playerHealth.ResetHealth();
+        //}
 
-        yield return new WaitForSeconds(1f);
+        //yield return new WaitForSeconds(1f);
 
         HookTutorial();
         yield return new WaitUntil(() => hasReachedDestination);

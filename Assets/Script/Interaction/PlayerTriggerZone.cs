@@ -9,11 +9,11 @@ public class PlayerTriggerZone : MonoBehaviour
     public bool triggerOnlyOnce = true;
     private bool hasTriggered = false;
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnTriggerEnter(Collider other)
     {
         if (hasTriggered) return;
 
-        if (collision.collider.CompareTag("Player"))
+        if (other.CompareTag("Player"))
         {
             onPlayerEnter?.Invoke();
 
