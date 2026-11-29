@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Events;
+using System;
 using System.Collections;
 using MonsterLove.StateMachine;
 
@@ -38,6 +40,9 @@ public class Muk : MonoBehaviour, IEnemy
 
     private Material originalMaterial;
     private Coroutine flashRoutine;
+
+    public UnityEvent afterDead;
+    public event Action<Muk> OnDied;
 
     [Header("SFX")]
     public AudioManager audioManager;
@@ -93,17 +98,16 @@ public class Muk : MonoBehaviour, IEnemy
         if (fsm.State == States.Death) return;
 
         currentHealth -= damage;
-        PlayFlash(); 
 
         if (currentHealth <= 0)
         {
             currentHealth = 0;
             fsm.ChangeState(States.Death, StateTransition.Overwrite);
+            return;
         }
-        else
-        {
-            fsm.ChangeState(States.Hurt, StateTransition.Overwrite);
-        }
+
+        PlayFlash(); 
+        fsm.ChangeState(States.Hurt, StateTransition.Overwrite);
     }
 
     private void PlayFlash()
@@ -177,14 +181,32 @@ public class Muk : MonoBehaviour, IEnemy
     // Death
     void Death_Enter()
     {
-        rig.linearVelocity = Vector3.zero;
+        OnDied?.Invoke(this);
 
-        GetComponent<Collider>().enabled = false;
+        StopAllCoroutines();
+        rig.isKinematic = true;
 
-        deadParticle.transform.SetParent(null); 
-        deadParticle.Play();
-        Destroy(deadParticle.gameObject, 2f); 
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+        {
+            col.enabled = false;
+        }
 
-        Destroy(gameObject, 0.5f);
+        if (deadParticle != null)
+        {
+            deadParticle.transform.SetParent(null, true);
+            deadParticle.Play();
+
+            var main = deadParticle.main;
+            float lifeTime = main.duration + main.startLifetime.constantMax;
+            Destroy(deadParticle.gameObject, lifeTime);
+        }
+
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            r.enabled = false;
+        }
+
+        afterDead?.Invoke();
+        Destroy(gameObject);
     }
 }

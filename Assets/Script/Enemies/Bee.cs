@@ -476,7 +476,7 @@ public class Bee : MonoBehaviour, IEnemy
         }
 
         deadParticle.transform.SetParent(null, true);
-        deadParticle.Play(true);
+        deadParticle.Play();
 
         var main = deadParticle.main;
         float lifeTime = main.duration + main.startLifetime.constantMax;
