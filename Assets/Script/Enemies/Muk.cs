@@ -45,7 +45,7 @@ public class Muk : MonoBehaviour, IEnemy
 
     private Rigidbody rig;
     private SpriteRenderer spriteRenderer;
-    private bool facingRight = true;
+    private bool facingRight = false;
 
     void Awake()
     {
@@ -63,15 +63,29 @@ public class Muk : MonoBehaviour, IEnemy
         fsm.ChangeState(States.Idle);
     }
 
-    private void FlipTowards(float targetX)
+    private void FlipTowards(float targetX, float deadZone = 0.05f)
     {
-        if ((targetX > transform.position.x && !facingRight) || (targetX < transform.position.x && facingRight))
+        float dirX = targetX - transform.position.x;
+
+        if (Mathf.Abs(dirX) < deadZone) return;
+
+        if ((dirX > 0 && !facingRight) || (dirX < 0 && facingRight))
         {
             facingRight = !facingRight;
             Vector3 currentScale = transform.localScale;
             currentScale.x *= -1;
             transform.localScale = currentScale;
         }
+    }
+
+    private void FacePlayer()
+    {
+        FlipTowards(player.position.x);
+    }
+
+    private bool IsPlayerInSight()
+    {
+        return Vector3.Distance(transform.position, player.position) <= sightRange;
     }
 
     public void TakeDamage(int damage)
@@ -114,6 +128,10 @@ public class Muk : MonoBehaviour, IEnemy
 
     void Idle_Update()
     {
+        if (!IsPlayerInSight()) return;
+
+        FacePlayer();
+
         if (Time.time >= nextAttackTime && Vector3.Distance(transform.position, player.position) <= sightRange)
         {
             fsm.ChangeState(States.Attack);
@@ -123,6 +141,8 @@ public class Muk : MonoBehaviour, IEnemy
     // Attack
     IEnumerator Attack_Enter()
     {
+        FacePlayer();
+
         // before attack
         animator.Play(attackAni, 0);
         yield return new WaitForSeconds(0.6f);
@@ -145,6 +165,8 @@ public class Muk : MonoBehaviour, IEnemy
     // Hurt
     IEnumerator Hurt_Enter()
     {
+        FacePlayer();
+
         animator.Play(damagedAni, 0);
         hurtParticle.Play();
         yield return new WaitForSeconds(0.2f);
