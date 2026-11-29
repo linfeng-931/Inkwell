@@ -17,8 +17,12 @@ public class StartTutorial : MonoBehaviour
 
     // Movement Tutorial
     private UnityEvent onAllMovementFinished;
-    private UnityEvent onAllShiftFinished;
     private UnityEvent onEnergyFilled;
+
+    // Dash Tutorial
+    [SerializeField] private GameObject[] inkWalls;
+    public PlayableDirector inkWallDirector;
+    private UnityEvent onAllWallThrough;
 
     // Enemy Tutorial
     [Header("Enemy Setting")]
@@ -61,6 +65,7 @@ public class StartTutorial : MonoBehaviour
     private Coroutine currentCanvasCoroutine;
 
     private readonly HashSet<Silverfish> aliveEnemies = new HashSet<Silverfish>();
+    private readonly HashSet<DashThroughWall> throughWalls = new HashSet<DashThroughWall>();
     private bool hasReachedDestination = false;
 
     public void Awake()
@@ -105,17 +110,25 @@ public class StartTutorial : MonoBehaviour
 
         yield return new WaitForSeconds(2f);
 
-
+        yield return StartCoroutine(TransitionSequence(playerSpawn.position));
+        SpawnWalls();
         DisplayHint("按下 Shift 來化作墨水穿梭地形,此技能會消耗墨水", 4.5f);
 
-        bool pressedShift = false;
+        // SpawnWalls();
 
-        while (!pressedShift)
-        {
-            if (GameInputManager.Instance.dashAction.action.WasPressedThisFrame()) pressedShift = true;
-            yield return null;
-        }
-        onAllShiftFinished?.Invoke();
+        yield return new WaitUntil(() => throughWalls.Count == 0);
+        onAllWallThrough?.Invoke();
+        yield return new WaitForSeconds(0.5f);
+        yield return StartCoroutine(ReverseAndHideWalls());
+
+        //bool pressedShift = false;
+
+        //while (!pressedShift)
+        //{
+        //    if (GameInputManager.Instance.dashAction.action.WasPressedThisFrame()) pressedShift = true;
+        //    yield return null;
+        //}
+        //onAllShiftFinished?.Invoke();
 
         yield return new WaitForSeconds(2f);
 
@@ -227,6 +240,65 @@ public class StartTutorial : MonoBehaviour
 
         yield return new WaitForSeconds(duration);
         hintCanvas.StopBlinking();
+    }
+
+    private void SpawnWalls()
+    {
+        throughWalls.Clear();
+
+        foreach (GameObject inkWall in inkWalls)
+        {
+            if (inkWall == null) continue;
+            inkWall.SetActive(true);
+
+            DashThroughWall wall = inkWall.GetComponentInChildren<DashThroughWall>();
+            if (wall != null)
+            {
+                throughWalls.Add(wall);
+                wall.OnThrough += HandleWallThrough;
+            }
+        }
+
+        if (inkWallDirector != null)
+        {
+            inkWallDirector.time = 0;
+            inkWallDirector.Play();
+        }
+    }
+
+    private void HandleWallThrough(DashThroughWall wall)
+    {
+        wall.OnThrough -= HandleWallThrough;
+        throughWalls.Remove(wall);
+    }
+
+    private IEnumerator ReverseAndHideWalls()
+    {
+        if (inkWallDirector != null)
+        {
+            inkWallDirector.Pause();
+            double currentTime = inkWallDirector.duration;
+
+            while (currentTime > 0)
+            {
+                currentTime -= Time.deltaTime;
+                if (currentTime < 0) currentTime = 0;
+
+                inkWallDirector.time = currentTime;
+                inkWallDirector.Evaluate();
+                yield return null;
+            }
+
+            inkWallDirector.Stop();
+        }
+
+        foreach (GameObject inkWall in inkWalls)
+        {
+            if (inkWall != null)
+            {
+                inkWall.SetActive(false);
+            }
+        }
     }
 
     private void SpawnEnemies()

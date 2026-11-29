@@ -5,8 +5,13 @@ public class CameraShake : MonoBehaviour
 {
     public CinemachineImpulseSource impulseSource;
 
-    void Start()
+    [Header("SFX")]
+    [SerializeField] private AudioManager audioManager;
+    [SerializeField] private AudioClip collapseClip;
+
+    public void Awake()
     {
+        if (audioManager == null) audioManager = FindFirstObjectByType<AudioManager>();
     }
 
     public void Shake(float intensity, float duration)
@@ -25,6 +30,7 @@ public class CameraShake : MonoBehaviour
             return;
         }
         Shake(preset.intensity, preset.duration);
+        audioManager.PlaySFX(collapseClip);
     }
 }
 
