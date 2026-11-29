@@ -102,11 +102,35 @@ public class PlayerHealth : MonoBehaviour
         playerController.TransitionToState<DeathState>();
     }
 
+    /// <summary>
+    /// no ani
+    /// </summary>
     public void ResetHealth()
     {
         currentHealth = maxHealth;
         playerController.playerEnergy.RefillEnergy();
         GameEvent.OnHealthChanged.Invoke(currentHealth, maxHealth);
+    }
+
+    /// <summary>
+    /// heal specific amount of blood
+    /// </summary>
+    /// <param name="amount"></param>
+    public void Heal(int amount)
+    {
+        if (playerController.currentState is DeathState) return;
+        if (amount <= 0 || currentHealth <= 0 || currentHealth >= maxHealth) return;
+
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+        GameEvent.OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    /// <summary>
+    /// has heal ani
+    /// </summary>
+    public void HealToFull()
+    {
+        Heal(maxHealth - currentHealth);
     }
 
     private void PlayHurtFeedback(bool includeGlitch)
@@ -205,6 +229,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void HandlePlayerSave(Transform trans)
     {
+        HealToFull();
         GameEvent.OnHealthChanged.Invoke(currentHealth, maxHealth);
     }
 }
