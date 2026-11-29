@@ -29,6 +29,7 @@ public class ZoneTrigger : MonoBehaviour
     public UnityEvent onPlayerExit;
 
     private bool hasTriggered;
+
     private Transform TargetAnchor => dialogueAnchor != null ? dialogueAnchor : transform;
 
     private void Reset()

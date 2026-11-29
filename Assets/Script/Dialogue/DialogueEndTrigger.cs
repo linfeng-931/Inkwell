@@ -13,7 +13,9 @@ public class DialogueEndTrigger : MonoBehaviour
     private bool isDialogueOpen;
     private bool isWatching;
     private bool hasTriggered;
-    private int armedFrame = -1;
+    // private int armedFrame = -1;
+
+    private bool isArmed;
 
     private void OnEnable()
     {
@@ -27,6 +29,7 @@ public class DialogueEndTrigger : MonoBehaviour
         GameEvent.OnDialogueClosed -= HandleDialogueClosed;
         isDialogueOpen = false;
         isWatching = false;
+        isArmed = false;
         PlayerLock.UnlockAll(this);
     }
 
@@ -40,14 +43,19 @@ public class DialogueEndTrigger : MonoBehaviour
         }
         else
         {
-            armedFrame = Time.frameCount;
+            isArmed = true;
+            // armedFrame = Time.frameCount;
         }
     }
 
     private void HandleDialogueOpened(DialogueType type, Transform target)
     {
         isDialogueOpen = true;
-        if (!isWatching && armedFrame == Time.frameCount) BeginWatching();
+        if (!isWatching && isArmed)
+        {
+            isArmed = false;
+            BeginWatching();
+        }
     }
 
     private void HandleDialogueClosed()

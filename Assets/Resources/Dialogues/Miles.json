@@ -1,0 +1,20 @@
+﻿{
+  "dialogues": [
+    {
+      "id": "Miles_bridge",
+      "texts": [
+        "剛剛的晃動是甚麼?",
+        "看來這個世界已經和剛剛那棵樹說的一樣, 正在逐漸崩壞",
+        "究竟發生了什麼? 看來只好繼續前行才知道了"
+      ],
+      "playCondition": "",
+      "actions": [
+        {
+          "type": "set_flag",
+          "key": "checked_tree",
+          "value": "true"
+        }
+      ]
+    }
+  ]
+}

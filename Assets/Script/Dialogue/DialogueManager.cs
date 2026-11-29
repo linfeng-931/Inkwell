@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using UnityEngine;
+using System.Collections;
 
 public enum DialogueType
 {
@@ -23,12 +24,14 @@ public class DialogueManager : MonoBehaviour
     private DialogueData currentPlayingDialogue;
     private bool isFromTimeline = false;
 
+    private Coroutine delayCoroutine;
+
     void Awake()
     {
         Instance = this;
     }
 
-    public void TryPlayDialogue(string targetId, DialogueType type = DialogueType.Large, Transform followTarget = null, bool fromTimeline = false)
+    public void TryPlayDialogue(string targetId, DialogueType type = DialogueType.Large, Transform followTarget = null, bool fromTimeline = false, float delay = 0f)
     {
         isFromTimeline = fromTimeline;
         string[] splitStrings = targetId.Split('_');
@@ -44,7 +47,7 @@ public class DialogueManager : MonoBehaviour
         {
             if (CheckCondition(data.playCondition))
             {
-                ExecuteDialogue(data, type, followTarget, fromTimeline);
+                ExecuteDialogue(data, type, followTarget, fromTimeline,delay);
             }
         }
     }
@@ -90,14 +93,23 @@ public class DialogueManager : MonoBehaviour
     /// start to play dialogue
     /// </summary>
     /// <param name="data"></param>
-    private void ExecuteDialogue(DialogueData data, DialogueType type, Transform followTarget, bool fromTimeline)
+    private void ExecuteDialogue(DialogueData data, DialogueType type, Transform followTarget, bool fromTimeline, float delay)
     {
+        if (delayCoroutine != null)
+        {
+            StopCoroutine(delayCoroutine);
+            delayCoroutine = null;
+        }
+
         // small
         if (type == DialogueType.Small)
         {
             if (smallDialogueView == null) return;
 
-            smallDialogueView.PlaySmallDialogue(followTarget, data.texts, () => ExecuteDialogueActions(data));
+            if (delay > 0f)
+                delayCoroutine = StartCoroutine(PlaySmallDelayed(data, followTarget, delay));
+            else
+                smallDialogueView.PlaySmallDialogue(followTarget, data.texts, () => ExecuteDialogueActions(data));
             return;
         }
 
@@ -107,17 +119,55 @@ public class DialogueManager : MonoBehaviour
             smallDialogueView.Close();
         }
 
-        currentPlayingDialogue = data;
-        currentLineIndex = 0;
-
         if (!isFromTimeline)
         {
-            // disable player action
             GameEvent.OnCutsceneStateChanged.Invoke(true);
             GameEvent.OnInteractStateChanged.Invoke(true);
         }
 
-        // show ui
+        if (delay > 0f)
+        {
+            delayCoroutine = StartCoroutine(ShowDialogueDelayed(data, type, followTarget, delay));
+        }
+        else
+        {
+            OpenDialogueUI(data, type, followTarget);
+        }
+
+        //currentPlayingDialogue = data;
+        //currentLineIndex = 0;
+
+        //if (!isFromTimeline)
+        //{
+        //    // disable player action
+        //    GameEvent.OnCutsceneStateChanged.Invoke(true);
+        //    GameEvent.OnInteractStateChanged.Invoke(true);
+        //}
+
+        //// show ui
+        //GameEvent.OnDialogueOpened?.Invoke(type, followTarget);
+        //ShowCurrentLine();
+    }
+
+    private IEnumerator ShowDialogueDelayed(DialogueData data, DialogueType type, Transform followTarget, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        delayCoroutine = null;
+        OpenDialogueUI(data, type, followTarget);
+    }
+
+    private IEnumerator PlaySmallDelayed(DialogueData data, Transform followTarget, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        delayCoroutine = null;
+        smallDialogueView.PlaySmallDialogue(followTarget, data.texts, () => ExecuteDialogueActions(data));
+    }
+
+    private void OpenDialogueUI(DialogueData data, DialogueType type, Transform followTarget)
+    {
+        currentPlayingDialogue = data;
+        currentLineIndex = 0;
+
         GameEvent.OnDialogueOpened?.Invoke(type, followTarget);
         ShowCurrentLine();
     }
