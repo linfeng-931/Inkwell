@@ -46,6 +46,7 @@ public class PlayerLoadout : MonoBehaviour
         //RunEnabled = true;
         //ShootEnabled = true;
         //notePresenter.SetCanOpenNote(true);
+        //ShowPlayer();
     }
 
     public void HidePlayer()

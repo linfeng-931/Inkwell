@@ -87,6 +87,8 @@ public class Silverfish : MonoBehaviour, IEnemy
     private SpriteRenderer spriteRenderer;
     private PlayerHealth playerHealth;
 
+    private float edgeCheckOffsetX;
+
     void Awake()
     {
         rig = GetComponent<Rigidbody>();
@@ -104,7 +106,14 @@ public class Silverfish : MonoBehaviour, IEnemy
         currentScale.x = Mathf.Abs(currentScale.x);
         transform.localScale = currentScale;
 
+        if (edgeCheckPoint != null)
+        {
+            edgeCheckOffsetX = Mathf.Abs(edgeCheckPoint.localPosition.x);
+        }
+
         spriteRenderer.flipX = facingRight;
+        spriteRenderer.flipX = facingRight;
+        UpdateEdgeCheckPoint();
 
         fsm = StateMachine<States>.Initialize(this, States.Idle);
         if (audioManager == null) audioManager = FindFirstObjectByType<AudioManager>();
@@ -169,6 +178,17 @@ public class Silverfish : MonoBehaviour, IEnemy
     {
         facingRight = !facingRight;
         spriteRenderer.flipX = facingRight;
+
+        UpdateEdgeCheckPoint();
+    }
+
+    private void UpdateEdgeCheckPoint()
+    {
+        if (edgeCheckPoint == null) return;
+
+        Vector3 localPos = edgeCheckPoint.localPosition;
+        localPos.x = facingRight ? edgeCheckOffsetX : -edgeCheckOffsetX;
+        edgeCheckPoint.localPosition = localPos;
     }
 
     private void FlipToward(float targetX)
