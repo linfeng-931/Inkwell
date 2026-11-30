@@ -32,6 +32,12 @@ public class SavePoint : MonoBehaviour
         save.player.spawnPoint = spawnPointID;
         save.player.spawnMap = MapManager.Instance.currentActiveMap;
 
+        var player = FindFirstObjectByType<PlayerController>();
+        if (player != null)
+        {
+            player.lastCheckpointPosition = transform.position;
+        }
+
         GameEvent.OnPlayerSave?.Invoke(startPoint);
         StartCoroutine(HandleAni());
     }
