@@ -97,6 +97,8 @@ public class DeathState : PlayerState
     {
         base.Exit();
 
+        GameEvent.OnToggleFade(true);
+
         manager.gameObject.layer = originalLayer;
         if (manager.col != null) manager.col.enabled = true;
 
