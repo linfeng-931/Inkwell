@@ -22,6 +22,7 @@ public class PlayerStateData
     public float energy = 100f;
     public float maxEnergy = 100f;
     public string spawnPoint = "TheCore_1";
+    public string spawnMap = "Story_TheCore";
     public bool isArmed = false;
 }
 

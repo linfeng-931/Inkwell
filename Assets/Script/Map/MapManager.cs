@@ -70,8 +70,14 @@ public class MapManager : MonoBehaviour
         }
         else
         {
-            StartCoroutine(FirstLoad(startingMap));
+            StartCoroutine(FirstLoad(GetSavedMapName()));
         }
+    }
+
+    private string GetSavedMapName()
+    {
+        string map = SaveManager.Instance.CurrentSave?.player?.spawnMap;
+        return string.IsNullOrEmpty(map) ? startingMap : map;
     }
 
     public void ChangeMap(string newMapName, string targetSpawnID, int type = 0)
@@ -377,17 +383,13 @@ public class MapManager : MonoBehaviour
         }
 
         //handle player position and face
-        Transform finalSpawnPos = null;
-        SceneController sceneController = FindAnyObjectByType<SceneController>();
-        SpawnPointInfo[] allSpawnPoints = sceneController.spawnPointInfos;
-
-        foreach(var spawnPoint in allSpawnPoints)
+        Transform finalSpawnPos = FindSpawnPointInScene(newLoadedScene, targetSpawnID);
+        if (finalSpawnPos == null)
         {
-            if(spawnPoint.spawnPointID == targetSpawnID)
-            {
-                finalSpawnPos = spawnPoint.transform;
-                break;
-            }
+            player.SetActive(true);
+            GameEvent.OnToggleFade(true);
+            isTeleporting = false;
+            yield break;
         }
 
         Vector3 delta = finalSpawnPos.position - player.transform.position;
@@ -448,19 +450,21 @@ public class MapManager : MonoBehaviour
         loadedMaps.Add(defaultMapName);
 
         //handle player position and face
-        Transform finalSpawnPos = null;
-        SceneController sceneController = FindAnyObjectByType<SceneController>();
-        SpawnPointInfo[] allSpawnPoints = sceneController.spawnPointInfos;
-        string targetSpawnID = SaveManager.Instance.CurrentSave.player?.spawnPoint;
-        if(targetSpawnID == null) targetSpawnID = startingSpawnID;
+        string targetSpawnID = SaveManager.Instance.CurrentSave?.player?.spawnPoint;
+        if (string.IsNullOrEmpty(targetSpawnID)) targetSpawnID = startingSpawnID;
 
-        foreach(var spawnPoint in allSpawnPoints)
+        Transform finalSpawnPos = FindSpawnPointInScene(newLoadedScene, targetSpawnID);
+
+        if (finalSpawnPos == null)
         {
-            if(spawnPoint.spawnPointID == targetSpawnID)
-            {
-                finalSpawnPos = spawnPoint.transform;
-                break;
-            }
+            finalSpawnPos = FindSpawnPointInScene(newLoadedScene, startingSpawnID);
+        }
+
+        if (finalSpawnPos == null)
+        {
+            player.SetActive(true);
+            fadeAni.speed = 1f;
+            yield break;
         }
 
         player.transform.position = finalSpawnPos.position;
