@@ -30,11 +30,11 @@ namespace Rowlan.Fullscreen
 
         private const bool DefaultEnabled = true;
         private const Key DefaultToggleKey = Key.F11;
-        private const Key DefaultExitKey = Key.Escape;
+        private const Key DefaultExitKey = Key.F9;
         private const Key DefaultResetKey = Key.None;
         private const bool DefaultAutoFullscreen = false;
         private const bool DefaultVSync = true;
-        private const bool DefaultHideCursor = true;
+        private const bool DefaultHideCursor = false;
         private const bool DefaultDebugLogging = true;
 
         #endregion

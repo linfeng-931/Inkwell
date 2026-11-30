@@ -29,6 +29,7 @@ namespace Rowlan.Fullscreen
         private const string KeyInstanceId = "Rowlan.Fullscreen.InstanceId";
         private const string KeyOriginalDisplay = "Rowlan.Fullscreen.OriginalDisplay";
         private const string KeyOriginalVSync = "Rowlan.Fullscreen.OriginalVSync";
+        private const string KeyCursorHiddenByUs = "Rowlan.Fullscreen.CursorHiddenByUs";
 
         #endregion
 
@@ -40,6 +41,12 @@ namespace Rowlan.Fullscreen
         private static readonly PropertyInfo ShowToolbarProperty =
             GameViewType?.GetProperty("showToolbar", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        public static bool CursorHiddenByUs =>
+            SessionState.GetBool(KeyCursorHiddenByUs, false);
+
+        public static void SetCursorHiddenByUs(bool value) =>
+            SessionState.SetBool(KeyCursorHiddenByUs, value);
+            
         #endregion
 
         #region Public Properties
@@ -216,6 +223,7 @@ namespace Rowlan.Fullscreen
 
             // 7. Restore cursor
             Cursor.visible = true;
+            SetCursorHiddenByUs(false);
 
             // 8. Resume Scene Views
             try { ResumeAllSceneViews(); } catch { }

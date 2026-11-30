@@ -49,7 +49,7 @@ namespace Rowlan.Fullscreen
         private static EditorWindow fullscreenInstance;
         private static bool sceneViewWasOpen;
         private static int originalVSyncCount;
-        private static bool originalCursorVisible;
+        private static bool isEntering;
 
         #endregion
 
@@ -138,6 +138,11 @@ namespace Rowlan.Fullscreen
         /// </summary>
         private static async void EnterFullscreen()
         {
+            if (isEntering || IsFullscreen) return;
+            isEntering = true;
+
+            try
+            {
             // Safety: clean up any orphaned fullscreen state before creating a new one.
             if (FullscreenStateGuard.WasFullscreen)
             {
@@ -164,6 +169,14 @@ namespace Rowlan.Fullscreen
             // target resolution before the final redirect.
             SetGameViewTargetDisplay(DisplayInactive - 1);
             await Awaitable.NextFrameAsync();
+
+            await Awaitable.NextFrameAsync();
+
+            if (!EditorApplication.isPlaying)
+            {
+                SetGameViewTargetDisplay(origDisplay);
+                return;
+            }
 
             // Redirect original GameView to unused display to avoid double-rendering
             SetGameViewTargetDisplay(DisplayInactive);
@@ -207,6 +220,11 @@ namespace Rowlan.Fullscreen
             if (FullscreenSettings.DebugLogging)
                 Debug.Log($"[Fullscreen] Entered (containerPos={containerRect}). " +
                           $"Press {FullscreenSettings.ToggleKey} or {FullscreenSettings.ExitKey} to exit.");
+            }
+            finally
+            {
+                isEntering = false;
+            }
         }
 
         /// <summary>
@@ -442,23 +460,23 @@ namespace Rowlan.Fullscreen
             QualitySettings.vSyncCount = originalVSyncCount;
         }
 
-        /// <summary>
-        /// Saves the current cursor visibility and hides it if configured.
-        /// </summary>
-        private static void ApplyCursorVisibility()
+       private static void ApplyCursorVisibility()
         {
-            originalCursorVisible = Cursor.visible;
+            if (!FullscreenSettings.HideCursor) return;
 
-            if (FullscreenSettings.HideCursor)
+            if (Cursor.visible)
+            {
                 Cursor.visible = false;
+                FullscreenStateGuard.SetCursorHiddenByUs(true);
+            }
         }
 
-        /// <summary>
-        /// Restores the cursor visibility that was active before entering fullscreen.
-        /// </summary>
         private static void RestoreCursorVisibility()
         {
-            Cursor.visible = originalCursorVisible;
+            if (!FullscreenStateGuard.CursorHiddenByUs) return;
+
+            Cursor.visible = true;
+            FullscreenStateGuard.SetCursorHiddenByUs(false);
         }
 
 #endregion
