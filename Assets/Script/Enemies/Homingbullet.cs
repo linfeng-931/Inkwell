@@ -155,6 +155,7 @@ public class Homingbullet : MonoBehaviour, IEnemy
             if (target.CompareTag("Player"))
             {
                 target.GetComponent<PlayerHealth>().TakeDamage(damage, transform.position);
+                audioManager.PlaySFX(atkSfx);
             }
         }
 
@@ -176,9 +177,8 @@ public class Homingbullet : MonoBehaviour, IEnemy
 
         readyExplode = true;
         rig.linearVelocity = Vector3.zero;
-        audioManager.PlaySFX(atkSfx);
         animator.Play(endAni);
-        Destroy(gameObject, 0.8f);
+        Destroy(gameObject, 0.5f);
     }
 
     #region Gizmos

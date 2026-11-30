@@ -10040,11 +10040,11 @@ MonoBehaviour:
   forceDead: 0
   patrolSpeed: 2
   chaseSpeed: 2.5
-  maxHealth: 3
-  sightRange: 2.5
-  attackRange: 1
+  maxHealth: 5
+  sightRange: 3
+  attackRange: 2
   edgeCheckPoint: {fileID: 2275216602922227441}
-  rayDistance: 0.5
+  rayDistance: 1
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -10052,11 +10052,15 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 256
+  stuckTime: 2
+  stuckMoveThreshold: 0.05
+  stuckEscapeDuration: 0.8
   attackCastTime: 0.3
   attackInterval: 1
   hurtForceH: 1
   hurtForceV: 1
   hurtStunTime: 0.05
+  noTurnAfterHurt: 0
   animator: {fileID: 2980973970034205491}
   idleAni: Silverfish_Idle
   walkAni: Silverfish_Walk
@@ -10124,7 +10128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de8ccf11c474746958c7b25a2ba0540d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InspirationSpawn
-  amount: 57
+  amount: 30
   speed: 10
   startPower: 6
   inspirationPrefab: {fileID: 2232084760398190379, guid: ac1e1f80319604cb7992d507cf00cfad, type: 3}
