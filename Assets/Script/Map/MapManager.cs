@@ -80,7 +80,7 @@ public class MapManager : MonoBehaviour
         return string.IsNullOrEmpty(map) ? startingMap : map;
     }
 
-    public void ChangeMap(string newMapName, string targetSpawnID, int type = 0)
+    public void ChangeMap(string newMapName, string targetSpawnID, int type = 0, bool isFacingRight = false)
     {
         if (string.IsNullOrEmpty(newMapName)) return;
 
@@ -327,6 +327,9 @@ public class MapManager : MonoBehaviour
     {
         isTeleporting = true;
 
+        PlayerController playerController = player != null ? player.GetComponent<PlayerController>() : null;
+        bool facingRightAtTeleport = playerController != null && playerController.isFacingRight;
+
         //fading ani
         GameEvent.OnToggleFade(false);
         yield return new WaitForSeconds(1.2f);;
@@ -396,15 +399,18 @@ public class MapManager : MonoBehaviour
         player.transform.position = finalSpawnPos.position;
         //activeVCam.OnTargetObjectWarped(player.transform, delta);
 
-        PlayerController playerController = player.transform.GetComponent<PlayerController>();
+        //if(finalSpawnPos.localScale.x < 0)
+        //{
+        //    playerController.HandleTurning(false);
+        //}
+        //else if(finalSpawnPos.localScale.x > 0)
+        //{
+        //    playerController.HandleTurning(true);
+        //}
 
-        if(finalSpawnPos.localScale.x < 0)
+        if (playerController != null)
         {
-            playerController.HandleTurning(false);
-        }
-        else if(finalSpawnPos.localScale.x > 0)
-        {
-            playerController.HandleTurning(true);
+            playerController.HandleTurning(facingRightAtTeleport);
         }
 
         OnMapSetupComplete?.Invoke();
@@ -472,11 +478,11 @@ public class MapManager : MonoBehaviour
 
         PlayerController playerController = player.transform.GetComponent<PlayerController>();
 
-        if(finalSpawnPos.localScale.x < 0)
+        if (finalSpawnPos.localScale.x < 0)
         {
             playerController.HandleTurning(false);
         }
-        else if(finalSpawnPos.localScale.x > 0)
+        else if (finalSpawnPos.localScale.x > 0)
         {
             playerController.HandleTurning(true);
         }
