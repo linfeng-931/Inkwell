@@ -33,7 +33,6 @@ public class NoteData
     public int penLevel = 0;
     public int heartLevel = 0;
     public int healthLevel = 0; 
-    public bool[] diaries;
     public Dictionary<string, int> items = new Dictionary<string, int>()
     {
         // id, amount

@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,15 +7,13 @@ using UnityEngine.UI;
 public class InventroyController : MonoBehaviour
 {
     // item face cell
+    [Header("Item Cells")]
     public Transform itemContainer;
-    public Transform diaryContainer;
     public Sprite defaultSprite;
     public string defaultContentID;
 
     private List<Image> itemImage = new List<Image>();
-    private List<Image> diaryImage = new List<Image>();
     private List<ItemCell> itemCell = new List<ItemCell>();
-    private List<ItemCell> diaryCell = new List<ItemCell>();
     private List<TextMeshProUGUI> itemText = new List<TextMeshProUGUI>();
 
     // record item data (static data)
@@ -27,7 +23,6 @@ public class InventroyController : MonoBehaviour
     // public int penLevel {get; private set;}
     // public int heartLevel {get; private set;}
     // public int healthLevel {get; private set;}
-    // public bool[] diaries {get; private set;}
     // public Dictionary<string, int> items {get; private set;}
 
     void Awake()
@@ -39,15 +34,14 @@ public class InventroyController : MonoBehaviour
             itemText.Add(item.GetChild(0).GetComponent<TextMeshProUGUI>());
         }
 
-        foreach (Transform diary in diaryContainer)
-        {
-            diaryImage.Add(diary.GetComponent<Image>());
-            diaryCell.Add(diary.GetComponent<ItemCell>());
-        }
-
         GameEvent.OnGameLoaded += Load;
         GameEvent.OnGameSaved += Save;
         GameEvent.OnNormalItemChanged += UpdateItem;
+    }
+
+    void Start()
+    {
+        RebuildFromSave();
     }
 
     void OnDestroy()
@@ -57,87 +51,113 @@ public class InventroyController : MonoBehaviour
         GameEvent.OnNormalItemChanged -= UpdateItem;
     }
 
+    #region Save and Load
     private void Load()
     {
-        NoteData noteData = SaveManager.Instance.CurrentSave.note;
-
-        // get item data (text, imagePath)
-        foreach (string id in noteData.items.Keys)
-        {
-            LoadNewItem(id);
-        }
-
-        // handle items
-
-        // handle diaries
-        bool[] diaries = noteData.diaries;
-        // for(int i = 0; i<diaries.Length; i++)
-        // {
-        //     if (diaries[i])
-        //     {
-        //         diaryCell[i]
-        //     }
-        // }
+        RebuildFromSave();
     }
 
     private void Save()
     {
-
+        GetNote();
     }
 
+    private NoteData GetNote()
+    {
+        var save = SaveManager.Instance != null ? SaveManager.Instance.CurrentSave : null;
+        if (save == null) return null;
+
+        if (save.note == null) save.note = new NoteData();
+        if (save.note.items == null) save.note.items = new Dictionary<string, int>();
+
+        return save.note;
+    }
+
+    private void RebuildFromSave()
+    {
+        NoteData note = GetNote();
+        if (note == null) return;
+
+        ClearItemCells();
+
+        foreach (var pair in note.items)
+        {
+            if (pair.Value <= 0) continue;
+
+            LoadNewItem(pair.Key);
+            UpdateTextAmount(pair.Key, pair.Value);
+        }
+    }
+
+    private void ClearItemCells()
+    {
+        itemDatas.Clear();
+
+        for (int i = 0; i < itemCell.Count; i++)
+        {
+            itemCell[i].itemID = defaultContentID;
+            itemImage[i].sprite = defaultSprite;
+            itemText[i].gameObject.SetActive(false);
+        }
+    }
+    #endregion
+
+    #region Items
     public void UpdateItem(string id, int addAmount)
     {
-        // item aleardy in inventory
+        NoteData note = GetNote();
+        if (note == null) return;
+
+        // item already in inventory
         if (itemDatas.Find(item => item.id == id) != null)
         {
-            int currentAmount = SaveManager.Instance.CurrentSave.note.items[id];
-            SaveManager.Instance.CurrentSave.note.items[id] += addAmount;
+            note.items.TryGetValue(id, out int currentAmount);
 
             // if spend item
-            if(addAmount < 0 && currentAmount >= Math.Abs(addAmount))
+            if (addAmount < 0 && currentAmount >= Math.Abs(addAmount))
             {
                 int finalAmount = currentAmount + addAmount;
-                if(finalAmount > 0){
-                    SaveManager.Instance.CurrentSave.note.items[id] = finalAmount;
+                if (finalAmount > 0)
+                {
+                    note.items[id] = finalAmount;
                     UpdateTextAmount(id, finalAmount);
                 }
                 else
                 {
-                    SaveManager.Instance.CurrentSave.note.items.Remove(id);
+                    note.items.Remove(id);
                     RemoveItem(id);
                 }
             }
-            else if(addAmount > 0)
+            else if (addAmount > 0)
             {
-                SaveManager.Instance.CurrentSave.note.items[id] += addAmount;
-                UpdateTextAmount(id, SaveManager.Instance.CurrentSave.note.items[id]);
+                note.items[id] = currentAmount + addAmount;
+                UpdateTextAmount(id, note.items[id]);
             }
         }
-        else if(addAmount > 0)
+        else if (addAmount > 0)
         {
             // handle new item
-            LoadNewItem(id);
-            SaveManager.Instance.CurrentSave.note.items[id] = addAmount;
+            if (!LoadNewItem(id)) return;
+            note.items[id] = addAmount;
             UpdateTextAmount(id, addAmount);
         }
-    }
-
-    public void UnlockDiary(string id)
-    {
-
     }
 
     /// <summary>
     /// if item not in current list
     /// </summary>
     /// <param name="id"></param>
-    private void LoadNewItem(string id)
+    private bool LoadNewItem(string id)
     {
         // find data
-        ItemData itemData = ItemManager.Instance.GetItemData(id);
+        ItemData itemData = ItemManager.Instance != null ? ItemManager.Instance.GetItemData(id) : null;
+        if (itemData == null)
+        {
+            return false;
+        }
+
         itemDatas.Add(itemData);
-        string imagePath = itemData.stageIconPaths[itemData.currentStage];
-        Sprite loadedSprite = Resources.Load<Sprite>(imagePath);
+        Sprite loadedSprite = LoadIcon(itemData);
 
         // find empty cell
         int targetIndex = -1;
@@ -150,19 +170,17 @@ public class InventroyController : MonoBehaviour
             }
         }
 
-        // set data to cell
         if (targetIndex != -1)
         {
             itemCell[targetIndex].itemID = id;
-            if (loadedSprite != null)
-            {
-                itemImage[targetIndex].sprite = loadedSprite;
-            }
+            itemImage[targetIndex].sprite = loadedSprite != null ? loadedSprite : defaultSprite;
         }
         else
         {
-            // alert words
+            // alert
         }
+
+        return true;
     }
 
     /// <summary>
@@ -202,4 +220,13 @@ public class InventroyController : MonoBehaviour
             }
         }
     }
+
+    private Sprite LoadIcon(ItemData data)
+    {
+        IList<string> paths = data.stageIconPaths;
+        if (paths == null || data.currentStage < 0 || data.currentStage >= paths.Count) return null;
+
+        return Resources.Load<Sprite>(paths[data.currentStage]);
+    }
+    #endregion
 }
