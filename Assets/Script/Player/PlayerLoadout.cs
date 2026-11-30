@@ -56,6 +56,12 @@ public class PlayerLoadout : MonoBehaviour
         PlayerLock.Lock(this, PlayerLockType.Movement);
     }
 
+    public void EndStrory()
+    {
+        PlayerLock.Lock(this, PlayerLockType.Movement);
+        PlayerLock.Lock(this, PlayerLockType.Combat);
+    }
+
     public void ShowWithUnlock()
     {
         _targetPlayerOpacity = 1f;
