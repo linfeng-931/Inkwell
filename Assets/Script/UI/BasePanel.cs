@@ -10,6 +10,8 @@ public class BasePanel : MonoBehaviour
 
     public GameObject defaultSelectedObj;
 
+    private Coroutine fadeCoroutine;
+
     void Awake()
     {
         canvasGroup = GetComponent<CanvasGroup>();
@@ -17,7 +19,8 @@ public class BasePanel : MonoBehaviour
 
     public virtual void OnEnter()
     {
-        StartCoroutine(EnterCoroutine());
+        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
+        fadeCoroutine = StartCoroutine(EnterCoroutine());
     }
 
     private IEnumerator EnterCoroutine()
@@ -42,11 +45,18 @@ public class BasePanel : MonoBehaviour
 
     public virtual void OnExit()
     {
-        StartCoroutine(ExitCoroutine());
+        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
+        fadeCoroutine = StartCoroutine(ExitCoroutine());
     }
 
     private IEnumerator ExitCoroutine()
     {
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
+
         float timer = 0f;
         canvasGroup.alpha = 1;
 
@@ -58,9 +68,6 @@ public class BasePanel : MonoBehaviour
         }
 
         canvasGroup.alpha = 0;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-
     }
 
     /// <summary>

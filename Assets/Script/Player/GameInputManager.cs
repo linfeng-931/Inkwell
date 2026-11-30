@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public enum PlayerActionType
 {
@@ -147,22 +148,23 @@ public class GameInputManager : MonoBehaviour
     private void OnToggleNote(InputAction.CallbackContext ctx) => GameEvent.OnUIActionTriggered?.Invoke(UIActionType.ToggleNote);
     private void OnDialogue(InputAction.CallbackContext ctx) => GameEvent.OnUIActionTriggered?.Invoke(UIActionType.DialogueNext);
     
-    /// <summary>
-    /// change to ui mod
-    /// </summary>
-    public void EnableUIInput()
+    private Coroutine switchMapCoroutine;
+
+    public void EnableUIInput() => SwitchMapNextFrame(uiMap, playerMap);
+    public void EnablePlayerInput() => SwitchMapNextFrame(playerMap, uiMap);
+
+    private void SwitchMapNextFrame(InputActionMap mapToEnable, InputActionMap mapToDisable)
     {
-        playerMap.Disable();
-        uiMap.Enable();
+        if (switchMapCoroutine != null) StopCoroutine(switchMapCoroutine);
+        switchMapCoroutine = StartCoroutine(SwitchMapRoutine(mapToEnable, mapToDisable));
     }
 
-    /// <summary>
-    /// change to game mod
-    /// </summary>
-    public void EnablePlayerInput()
+    private IEnumerator SwitchMapRoutine(InputActionMap mapToEnable, InputActionMap mapToDisable)
     {
-        uiMap.Disable();
-        playerMap.Enable();
+        mapToDisable.Disable();
+        yield return null;
+        mapToEnable.Enable();
+        switchMapCoroutine = null;
     }
 
     #region Get, Save, Reset Key Binding

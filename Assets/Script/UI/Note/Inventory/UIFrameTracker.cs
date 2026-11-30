@@ -24,18 +24,21 @@ public class UIFrameTracker : MonoBehaviour
     private void OnDisable()
     {
         GameEvent.OnUpdateSelectionFrame -= MoveToTarget;
+
+        if (moveCoroutine != null)
+        {
+            StopCoroutine(moveCoroutine);
+            moveCoroutine = null;
+        }
+        if (frameImage != null) frameImage.enabled = false;
     }
 
     private void MoveToTarget(RectTransform targetRect)
     {
-        if (targetRect == null) return;
+        if (!gameObject.activeInHierarchy || targetRect == null) return;
 
-        if (targetRect.GetComponent<ItemCell>() == null) frameImage.enabled = false;
-        else if(!frameImage.enabled) frameImage.enabled = true;
-        
-        if (!frameImage.enabled) frameImage.enabled = true;
+        frameImage.enabled = true;
 
-        // change target
         if (moveCoroutine != null) StopCoroutine(moveCoroutine);
         moveCoroutine = StartCoroutine(SmoothMove(targetRect));
     }
@@ -44,8 +47,14 @@ public class UIFrameTracker : MonoBehaviour
     {
         Vector3[] corners = new Vector3[4];
 
-        while (targetRect != null)
+        while (targetRect != null && targetRect.gameObject.activeInHierarchy)
         {
+            if (Mathf.Approximately(frameRect.lossyScale.x, 0f) || Mathf.Approximately(frameRect.lossyScale.y, 0f))
+            {
+                yield return null;
+                continue;
+            }
+
             // get points in world space
             // corners[0] = left down, corners[1] = left up, corners[2] = right up, corners[3] = right down
             targetRect.GetWorldCorners(corners);
