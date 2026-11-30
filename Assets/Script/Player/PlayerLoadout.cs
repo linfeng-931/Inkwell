@@ -23,7 +23,7 @@ public class PlayerLoadout : MonoBehaviour
 
     [SerializeField] private PlayerController playerController;
     public NotePresenter notePresenter;
-    private float _targetWeaponOpacity = 0f;
+    private float _targetWeaponOpacity = 1f;
     private float _targetPlayerOpacity = 1f;
 
     public bool CombatEnabled { get; private set; }
@@ -143,6 +143,12 @@ public class PlayerLoadout : MonoBehaviour
         if (_playerOpacity != null)
         {
             _playerOpacity.Value = _targetPlayerOpacity;
+            
+        }
+
+        if(_weaponOpacity != null)
+        {
+            _weaponOpacity.Value = _targetWeaponOpacity;
         }
     }
 

@@ -130,7 +130,7 @@ public class StartTutorial : MonoBehaviour
         //}
         //onAllShiftFinished?.Invoke();
 
-        yield return new WaitForSeconds(2f);
+        // yield return new WaitForSeconds(2f);
 
         DisplayHint("消耗的墨水可藉由移動和停止來回復,試著將墨水補滿吧", 4.5f);
         PlayerController playerController = MapManager.Instance.player.GetComponent<PlayerController>();

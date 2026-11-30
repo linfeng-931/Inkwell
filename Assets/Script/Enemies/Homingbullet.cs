@@ -26,6 +26,10 @@ public class Homingbullet : MonoBehaviour, IEnemy
     public float lockDistance = 3f;
     private bool directionLocked = false;
 
+    [Header("SFX")]
+    public AudioManager audioManager;
+    public AudioClip atkSfx;
+
     private Transform target;
     private Rigidbody rig;
     private Animator animator;
@@ -41,6 +45,7 @@ public class Homingbullet : MonoBehaviour, IEnemy
         rig = GetComponent<Rigidbody>();
         rig.useGravity = false;
         if (startAni != "") animator.Play(startAni, 0);
+        if (audioManager == null) audioManager = FindFirstObjectByType<AudioManager>();
     }
 
     public void SetTarget(Transform newTarget)
@@ -152,6 +157,8 @@ public class Homingbullet : MonoBehaviour, IEnemy
                 target.GetComponent<PlayerHealth>().TakeDamage(damage, transform.position);
             }
         }
+
+        audioManager.PlaySFX(atkSfx);
     }
 
     private void DetachParticles()
@@ -169,8 +176,9 @@ public class Homingbullet : MonoBehaviour, IEnemy
 
         readyExplode = true;
         rig.linearVelocity = Vector3.zero;
+        audioManager.PlaySFX(atkSfx);
         animator.Play(endAni);
-        Destroy(gameObject, 0.5f);
+        Destroy(gameObject, 0.8f);
     }
 
     #region Gizmos

@@ -149,6 +149,7 @@ public class Muk : MonoBehaviour, IEnemy
 
         // before attack
         animator.Play(attackAni, 0);
+        
         yield return new WaitForSeconds(0.6f);
 
         // create new mud bullet
@@ -157,6 +158,7 @@ public class Muk : MonoBehaviour, IEnemy
         // set target at homing bullet script
         if (bullet.TryGetComponent<Homingbullet>(out Homingbullet homingScript))
         {
+            audioManager.PlaySFX(atkSfx);
             homingScript.SetTarget(player);
         }
 

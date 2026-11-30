@@ -415,6 +415,7 @@ public class Bee : MonoBehaviour, IEnemy
         if (needle.TryGetComponent<Needle>(out Needle needleScript))
         {
             needleScript.Shoot(transform);
+            audioManager.PlaySFX(atkSfx);
         }
 
         yield return new WaitForSeconds(1.5f);
