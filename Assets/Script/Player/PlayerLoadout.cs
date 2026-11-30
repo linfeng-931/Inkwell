@@ -42,11 +42,11 @@ public class PlayerLoadout : MonoBehaviour
 
     private void Start() // for test
     {
-        //EnterArmedMode();
-        //RunEnabled = true;
-        //ShootEnabled = true;
-        //notePresenter.SetCanOpenNote(true);
-        //ShowPlayer();
+        // EnterArmedMode();
+        // RunEnabled = true;
+        // ShootEnabled = true;
+        // notePresenter.SetCanOpenNote(true);
+        // ShowPlayer();
     }
 
     public void HidePlayer()

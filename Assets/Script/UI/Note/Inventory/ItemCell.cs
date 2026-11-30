@@ -30,4 +30,9 @@ public class ItemCell : MonoBehaviour, IPointerEnterHandler, ISelectHandler
         RectTransform target = faceRectTransform != null ? faceRectTransform : rectTransform;
         GameEvent.OnUpdateSelectionFrame?.Invoke(target);
     }
+
+    public void SetItemID(string id)
+    {
+        itemID = id;
+    }
 }
