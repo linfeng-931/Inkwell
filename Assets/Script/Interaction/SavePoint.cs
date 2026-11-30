@@ -13,6 +13,8 @@ public class SavePoint : MonoBehaviour
         spawnPointID = GetComponent<SpawnPointInfo>().spawnPointID;
         GameEvent.OnGameLoaded += Load;
         GameEvent.OnGameSaved += Save;
+
+        RefreshInkState();
     }
 
     void OnDestroy()
@@ -23,27 +25,26 @@ public class SavePoint : MonoBehaviour
 
     public void Trigger(Transform startPoint)
     {
-        SaveManager.Instance.CurrentSave.player.spawnPoint = this.spawnPointID;
-        GameEvent.OnPlayerSave.Invoke(startPoint);
+        var save = SaveManager.Instance.CurrentSave;
+
+        if (save.player == null) save.player = new PlayerStateData();
+
+        save.player.spawnPoint = spawnPointID;
+        save.player.spawnMap = MapManager.Instance.currentActiveMap;
+
+        GameEvent.OnPlayerSave?.Invoke(startPoint);
         StartCoroutine(HandleAni());
     }
 
     private IEnumerator HandleAni()
     {
         yield return new WaitForSeconds(0.2f);
-
-        inkAni.ResetTrigger("inkDown"); 
-        inkAni.SetTrigger("inkUp");
+        SetInkUp();
     }
 
     private void Load()
     {
-        var data = SaveManager.Instance.CurrentSave.player;
-        if(this.spawnPointID == data.spawnPoint)
-        {
-            inkAni.ResetTrigger("inkDown");
-            inkAni.SetTrigger("inkUp");
-        }
+        RefreshInkState();
     }
 
     private void Save()
@@ -52,8 +53,6 @@ public class SavePoint : MonoBehaviour
 
         if (data == null || inkAni == null)
         {
-            if (data == null) Debug.Log("沒有對應的儲存資料");
-            if (inkAni == null) Debug.Log("沒有對應的動畫");
             return;
         }
 
@@ -63,5 +62,24 @@ public class SavePoint : MonoBehaviour
             inkAni.ResetTrigger("inkUp");
             inkAni.SetTrigger("inkDown");
         }
+    }
+
+    private void RefreshInkState()
+    {
+        var data = SaveManager.Instance?.CurrentSave?.player;
+        if (data == null || inkAni == null) return;
+
+        if (spawnPointID == data.spawnPoint)
+        {
+            SetInkUp();
+        }
+    }
+
+    private void SetInkUp()
+    {
+        if (inkAni == null) return;
+
+        inkAni.ResetTrigger("inkDown");
+        inkAni.SetTrigger("inkUp");
     }
 }
