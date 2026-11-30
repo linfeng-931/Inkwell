@@ -148,6 +148,7 @@ public class Homingbullet : MonoBehaviour, IEnemy
 
         DetachParticles();
         Destroy(gameObject, 0.3f);
+        audioManager.PlaySFX(atkSfx);
 
         // handle explosion
         if (target != null && Vector3.Distance(transform.position, target.position) <= explodeZone)
@@ -155,11 +156,8 @@ public class Homingbullet : MonoBehaviour, IEnemy
             if (target.CompareTag("Player"))
             {
                 target.GetComponent<PlayerHealth>().TakeDamage(damage, transform.position);
-                audioManager.PlaySFX(atkSfx);
             }
         }
-
-        audioManager.PlaySFX(atkSfx);
     }
 
     private void DetachParticles()
