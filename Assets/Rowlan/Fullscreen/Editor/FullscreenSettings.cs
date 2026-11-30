@@ -34,7 +34,7 @@ namespace Rowlan.Fullscreen
         private const Key DefaultResetKey = Key.None;
         private const bool DefaultAutoFullscreen = false;
         private const bool DefaultVSync = true;
-        private const bool DefaultHideCursor = true;
+        private const bool DefaultHideCursor = false;
         private const bool DefaultDebugLogging = true;
 
         #endregion

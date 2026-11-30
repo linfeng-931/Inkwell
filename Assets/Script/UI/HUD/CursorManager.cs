@@ -48,6 +48,21 @@ public class CursorManager : MonoBehaviour
     {
         CheckForGrappleTargets();
         UpdateLockOnUI();
+        ApplyCursorState();
+    }
+
+    private void ApplyCursorState()
+    {
+        bool wantVisible = !isUsingController;
+        var wantLock = isUsingController ? CursorLockMode.Locked : CursorLockMode.None;
+
+        if (Cursor.visible != wantVisible) Cursor.visible = wantVisible;
+        if (Cursor.lockState != wantLock) Cursor.lockState = wantLock;  
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus) ApplyCursorState();
     }
 
     private void UpdateCursorVisibility()
