@@ -44,6 +44,9 @@ namespace Rowlan.Fullscreen
         private static readonly FieldInfo TargetDisplayField =
             GameViewType?.GetField("m_TargetDisplay", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        private static readonly PropertyInfo LowResolutionProperty =
+            GameViewType?.GetProperty("lowResolutionForAspectRatios", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
         private const int DisplayInactive = 7;
 
         private static EditorWindow fullscreenInstance;
@@ -155,6 +158,7 @@ namespace Rowlan.Fullscreen
             EditorWindow originalGameView = GetMainGameView();
             bool showStats = GetFieldValue<bool>(originalGameView, ShowStatsField);
             bool showGizmos = GetFieldValue<bool>(originalGameView, ShowGizmosField);
+            bool lowResolution = GetPropertyValue<bool>(originalGameView, LowResolutionProperty);
 
             // Save the original target display so we can restore it on exit
             int origDisplay = GetGameViewTargetDisplay(originalGameView);
@@ -190,6 +194,7 @@ namespace Rowlan.Fullscreen
             // Copy overlay states from the original GameView
             SetFieldValue(fullscreenInstance, ShowStatsField, showStats);
             SetFieldValue(fullscreenInstance, ShowGizmosField, showGizmos);
+            SetPropertyValue(fullscreenInstance, LowResolutionProperty, lowResolution);
 
             // Place the popup at the ContainerWindow's position so it spawns on the
             // correct monitor. The platform layer (MonitorFromWindow on Win32) will
@@ -281,6 +286,19 @@ namespace Rowlan.Fullscreen
 #endregion
 
         #region Helpers
+        private static T GetPropertyValue<T>(EditorWindow window, PropertyInfo property)
+        {
+            if (window == null || property == null) return default;
+            try { return (T)property.GetValue(window); }
+            catch { return default; }
+        }
+
+        private static void SetPropertyValue(EditorWindow window, PropertyInfo property, object value)
+        {
+            if (window == null || property == null) return;
+            try { property.SetValue(window, value); }
+            catch { }
+        }
 
         /// <summary>
         /// Gets the position of the OS-level ContainerWindow that hosts the given EditorWindow.
