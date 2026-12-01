@@ -51,9 +51,9 @@ public class PlayerLoadout : MonoBehaviour
 
     public void HidePlayer()
     {
-        _targetPlayerOpacity = 0f;
+        //PlayerLock.Lock(this, PlayerLockType.Movement);
+        _targetPlayerOpacity = 0f; 
         _playerOpacity.Value = 0;
-        PlayerLock.Lock(this, PlayerLockType.Movement);
     }
 
     public void EndStrory()
@@ -64,9 +64,9 @@ public class PlayerLoadout : MonoBehaviour
 
     public void ShowWithUnlock()
     {
+        // PlayerLock.Unlock(this, PlayerLockType.Movement);
         _targetPlayerOpacity = 1f;
         _playerOpacity.Value = 1f;
-        PlayerLock.Unlock(this, PlayerLockType.Movement);
     }
 
     public void ShowPlayer()
