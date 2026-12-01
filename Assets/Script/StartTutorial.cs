@@ -341,6 +341,7 @@ public class StartTutorial : MonoBehaviour
     {
         yield return StartCoroutine(TransitionSequence(hookSpawnPos.position));
         DisplayHint("按下右鍵發射鉤索,此技能會消耗墨水", 4f);
+        SetVinAtkActive(vines);
     }
 
     private IEnumerator SpawnHookTutorial()
@@ -374,6 +375,18 @@ public class StartTutorial : MonoBehaviour
             if (obj != null)
             {
                 obj.SetActive(true);
+            }
+        }
+    }
+
+    private void SetVinAtkActive(GameObject[] vines)
+    {
+        foreach (GameObject vine in vines)
+        {
+            if (vine != null)
+            {
+                VineAttack atk = vine.GetComponent<VineAttack>();
+                atk.enabled = true;
             }
         }
     }
