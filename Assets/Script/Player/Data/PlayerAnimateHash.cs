@@ -19,7 +19,7 @@ public class PlayerAnimateHash
     public static readonly int AirDash = Animator.StringToHash("AirDash");
 
     // hurt and deadth
-    public static readonly int Hurt = Animator.StringToHash("Damadged");
+    public static readonly int Hurt = Animator.StringToHash("Damaged");
     public static readonly int StrongFall = Animator.StringToHash("StrongFall");
     public static readonly int Dead = Animator.StringToHash("Dead");
 }
