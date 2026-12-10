@@ -1,5 +1,50 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &811056690826060203
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 30843067807173326}
+  - component: {fileID: 6066829097276063423}
+  m_Layer: 0
+  m_Name: RebornPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &30843067807173326
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 811056690826060203}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.711, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8710192989729196155}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6066829097276063423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 811056690826060203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692f2b8df228d4f6a81f0de710a93f7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpawnPointInfo
+  spawnPointID: ColorPre_2
 --- !u!1 &2002610574277273670
 GameObject:
   m_ObjectHideFlags: 0
@@ -207,7 +252,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8710192989729196155}
   - component: {fileID: 1711127193872660177}
-  - component: {fileID: 1353273321416405785}
   - component: {fileID: 1833219207965439529}
   m_Layer: 0
   m_Name: SavePoint 1
@@ -232,6 +276,7 @@ Transform:
   - {fileID: 7384225439273105265}
   - {fileID: 7796535174650242813}
   - {fileID: 2890661454870697573}
+  - {fileID: 30843067807173326}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1711127193872660177
@@ -249,10 +294,12 @@ MonoBehaviour:
   detectionRange: 1.26
   interactionKeyUI: {fileID: 2002610574277273670}
   keyAnimator: {fileID: 7883120182074880770}
+  dialogueAnchor: {fileID: 0}
   interactOnce: 0
   interactionSequence:
   - actionType: 2
     dialogueId: 
+    dialogueType: 0
     timeline: {fileID: 0}
     otherInteract:
       m_PersistentCalls:
@@ -269,19 +316,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
---- !u!114 &1353273321416405785
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4450106837554265956}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 692f2b8df228d4f6a81f0de710a93f7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpawnPointInfo
-  spawnPointID: TheCore_2
 --- !u!114 &1833219207965439529
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -295,6 +329,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SavePoint
   inkAni: {fileID: 287106931941247004}
+  spawnPoint: {fileID: 811056690826060203}
 --- !u!1 &5535716123884060554
 GameObject:
   m_ObjectHideFlags: 0
@@ -447,7 +482,7 @@ Transform:
   m_GameObject: {fileID: 5544841732180748722}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.77, y: 0, z: 0}
+  m_LocalPosition: {x: -1.015, y: 0.148, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

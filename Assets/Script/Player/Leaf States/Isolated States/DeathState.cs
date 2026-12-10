@@ -87,7 +87,7 @@ public class DeathState : PlayerState
 
                 if (elapsedTime >= manager.fadeOutWaitTime + 1.5f)
                 {
-                    manager.TransitionToState<IdleState>();
+                    manager.TransitionToState<RebornState>();
                 }
                 break;
         }   

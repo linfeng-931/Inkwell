@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -188,7 +189,7 @@ public class PlayerController : MonoBehaviour
     public AudioClip hurtClip;
 
     [Header("Time line Control")]
-    private PlayerLoadout loadout;
+    public PlayerLoadout loadout;
     private static bool IsCombatState(System.Type t) =>
     t == typeof(AttackState) || t == typeof(DashState) ||
     t == typeof(HookShootState) || t == typeof(ShootState);
@@ -655,6 +656,8 @@ public class PlayerController : MonoBehaviour
     /// <param name="requireGrounded"></param>
     public void EnterSave(Transform startPosition = null, bool requireGrounded = false)
     {
+        if(currentState is SaveState) return;
+        
         cutscenePosition = startPosition;
         requireGroundedForCutscene = requireGrounded;
         TransitionToState<SaveState>();

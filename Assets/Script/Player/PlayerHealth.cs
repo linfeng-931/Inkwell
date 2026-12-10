@@ -10,8 +10,13 @@ public class PlayerHealth : MonoBehaviour
     public int currentHealth;
 
     [Header("Invincibility")]
-    public float invincibilityDuration = 0.5f;
+    public float invincibilityDuration = 1f;
+
     private bool isInvincible = false;
+    public bool IsInvulnerable =>
+        isInvincible ||
+        playerController.currentState is DeathState ||
+        playerController.currentState is RebornState;
     private float invincibilityTimer = 0f;
 
     public PlayerController playerController;
@@ -40,7 +45,7 @@ public class PlayerHealth : MonoBehaviour
         GameEvent.OnPlayerSave += HandlePlayerSave;
     }
 
-    void OnDestroy()
+    void OnDisable()
     {
         GameEvent.OnGameLoaded -= Load;
         GameEvent.OnGameSaved -= Save;

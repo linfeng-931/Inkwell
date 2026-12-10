@@ -125,7 +125,7 @@ public class PlayerLoadout : MonoBehaviour
         RunEnabled = true;
     }
 
-    private void SetWeaponVisible(bool visible)
+    public void SetWeaponVisible(bool visible)
     {
         if (weaponVisual != null)
         {

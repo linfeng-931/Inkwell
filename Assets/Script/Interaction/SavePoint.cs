@@ -1,16 +1,15 @@
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(SpawnPointInfo))]
 public class SavePoint : MonoBehaviour
 {
     public Animator inkAni;
-
+    public GameObject spawnPoint;
     private string spawnPointID;
     
     void Start()
     {
-        spawnPointID = GetComponent<SpawnPointInfo>().spawnPointID;
+        spawnPointID = spawnPoint.GetComponent<SpawnPointInfo>().spawnPointID;
         GameEvent.OnGameLoaded += Load;
         GameEvent.OnGameSaved += Save;
 
@@ -35,7 +34,7 @@ public class SavePoint : MonoBehaviour
         var player = FindFirstObjectByType<PlayerController>();
         if (player != null)
         {
-            player.lastCheckpointPosition = transform.position;
+            player.lastCheckpointPosition = spawnPoint.transform.position;
         }
 
         GameEvent.OnPlayerSave?.Invoke(startPoint);

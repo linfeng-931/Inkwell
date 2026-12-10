@@ -54,7 +54,6 @@ public class HurtState : PlayerState
         // end of hurt state
         if (elapsedTime >= manager.hurtDuration)
         {
-            UnityEngine.Debug.Log("hi");
             // hazard
             if (manager.isHazardHurt)
             {
