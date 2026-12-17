@@ -7,7 +7,8 @@ public enum DialogueType
 {
     Large,
     Medium,
-    Small
+    Small,
+    Menu
 }
 
 public class DialogueManager : MonoBehaviour
@@ -23,6 +24,10 @@ public class DialogueManager : MonoBehaviour
     private int currentLineIndex = 0;
     private DialogueData currentPlayingDialogue;
     private bool isFromTimeline = false;
+    private bool awaitingChoice = false;
+    private DialogueType requestedType;
+    private DialogueType currentType;
+    private Transform currentTarget;
 
     private Coroutine delayCoroutine;
 
@@ -34,22 +39,24 @@ public class DialogueManager : MonoBehaviour
     public void TryPlayDialogue(string targetId, DialogueType type = DialogueType.Large, Transform followTarget = null, bool fromTimeline = false, float delay = 0f)
     {
         isFromTimeline = fromTimeline;
-        string[] splitStrings = targetId.Split('_');
-        string fileName = splitStrings[0];
 
-        if (!loadedFiles.Contains(fileName))
-        {
-            bool success = LoadDialogueFile(fileName);
-            if (!success) return;
-        }
-
-        if (dialogueDictionary.TryGetValue(targetId, out DialogueData data))
+        if (TryGetDialogue(targetId, out DialogueData data))
         {
             if (CheckCondition(data.playCondition))
             {
                 ExecuteDialogue(data, type, followTarget, fromTimeline,delay);
             }
         }
+    }
+
+    private bool TryGetDialogue(string targetId, out DialogueData data)
+    {
+        data = null;
+        string fileName = targetId.Split('_')[0];
+
+        if (!loadedFiles.Contains(fileName) && !LoadDialogueFile(fileName)) return false;
+
+        return dialogueDictionary.TryGetValue(targetId, out data);
     }
 
     private bool LoadDialogueFile(string fileName)
@@ -133,20 +140,6 @@ public class DialogueManager : MonoBehaviour
         {
             OpenDialogueUI(data, type, followTarget);
         }
-
-        //currentPlayingDialogue = data;
-        //currentLineIndex = 0;
-
-        //if (!isFromTimeline)
-        //{
-        //    // disable player action
-        //    GameEvent.OnCutsceneStateChanged.Invoke(true);
-        //    GameEvent.OnInteractStateChanged.Invoke(true);
-        //}
-
-        //// show ui
-        //GameEvent.OnDialogueOpened?.Invoke(type, followTarget);
-        //ShowCurrentLine();
     }
 
     private IEnumerator ShowDialogueDelayed(DialogueData data, DialogueType type, Transform followTarget, float delay)
@@ -165,11 +158,22 @@ public class DialogueManager : MonoBehaviour
 
     private void OpenDialogueUI(DialogueData data, DialogueType type, Transform followTarget)
     {
+        requestedType = type;
+        currentTarget = followTarget;
+        currentType = data.choiceMode == "menu" ? DialogueType.Menu : type;
+
+        GameEvent.OnDialogueOpened?.Invoke(currentType, followTarget);
+        StartDialogueContent(data);
+    }
+
+    private void StartDialogueContent(DialogueData data)
+    {
         currentPlayingDialogue = data;
         currentLineIndex = 0;
+        awaitingChoice = false;
 
-        GameEvent.OnDialogueOpened?.Invoke(type, followTarget);
-        ShowCurrentLine();
+        if (data.choiceMode == "menu") RequestChoices();
+        else ShowCurrentLine();
     }
 
     private void ShowCurrentLine()
@@ -178,11 +182,42 @@ public class DialogueManager : MonoBehaviour
 
         //text ui
         GameEvent.OnDialogueLineUpdated.Invoke(currentText);
+
+        if (currentLineIndex == currentPlayingDialogue.texts.Count - 1) RequestChoices();
+    }
+
+    private void RequestChoices()
+    {
+        var choices = currentPlayingDialogue.choices?.FindAll(c => CheckCondition(c.condition));
+        if (choices == null || choices.Count == 0) return;
+
+        awaitingChoice = true;
+        GameEvent.OnChoicesRequested?.Invoke(currentPlayingDialogue.prompt, choices, currentPlayingDialogue.choiceMode == "menu");
+    }
+
+    public void SelectChoice(DialogueChoice choice)
+    {
+        if (!awaitingChoice) return;
+        awaitingChoice = false;
+
+        if (string.IsNullOrEmpty(choice.nextId) || !TryGetDialogue(choice.nextId, out DialogueData next))
+        {
+            CompleteDialogue();
+            ExecuteActions(choice.actions);
+            return;
+        }
+
+        ExecuteActions(currentPlayingDialogue.actions);
+        ExecuteActions(choice.actions);
+
+        DialogueType nextType = next.choiceMode == "menu" ? DialogueType.Menu : requestedType;
+        if (nextType != currentType) OpenDialogueUI(next, requestedType, currentTarget);
+        else StartDialogueContent(next);
     }
 
     public void NextLine()
     {
-        if (currentPlayingDialogue == null) return;
+        if (currentPlayingDialogue == null || awaitingChoice) return;
 
         currentLineIndex++;
         if (currentLineIndex < currentPlayingDialogue.texts.Count)
@@ -198,16 +233,11 @@ public class DialogueManager : MonoBehaviour
     public void CompleteDialogue()
     {
         // check if has any action after dialogue
-        if (currentPlayingDialogue.actions != null)
-        {
-            foreach (var action in currentPlayingDialogue.actions)
-            {
-                ProcessAction(action);
-            }
-        }
+        ExecuteDialogueActions(currentPlayingDialogue);
 
         currentPlayingDialogue = null;
         currentLineIndex = 0;
+        awaitingChoice = false;
 
         // close ui
         GameEvent.OnDialogueClosed.Invoke();
@@ -220,9 +250,14 @@ public class DialogueManager : MonoBehaviour
 
     private void ExecuteDialogueActions(DialogueData data)
     {
-        if (data.actions == null) return;
+        ExecuteActions(data.actions);
+    }
 
-        foreach (var action in data.actions)
+    private void ExecuteActions(List<DialogueAction> actions)
+    {
+        if (actions == null) return;
+
+        foreach (var action in actions)
         {
             ProcessAction(action);
         }
@@ -233,6 +268,11 @@ public class DialogueManager : MonoBehaviour
         switch (action.type)
         {
             case "set_flag": // don't repeat the dialogue
+                SaveManager.Instance.CurrentSave.flags[action.key] = action.value != "false";
+                GameEvent.OnFlagUpdated?.Invoke(action.key);
+                break;
+            case "invoke_event":
+                DialogueEventReceiver.Raise(action.key, action.value);
                 break;
             case "give_item":
                 break;

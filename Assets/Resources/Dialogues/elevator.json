@@ -1,0 +1,25 @@
+﻿{
+  "dialogues": [
+    {
+      "id": "elevator_PreColor",
+      "choiceMode": "menu",
+      "prompt": "升降梯",
+      "choices": [
+        {
+          "text": "打開抽屜",
+          "style": "interact",
+          "actions": [
+            {
+              "type": "invoke_event",
+              "key": "open_drawer"
+            }
+          ]
+        },
+        {
+          "text": "離開",
+          "style": "exit"
+        }
+      ]
+    }
+  ]
+}

@@ -147,4 +147,10 @@ public class Interaction : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, detectionRange);
     }
+
+    public void SetDialogueId(string indexAndId)
+    {
+        string[] parts = indexAndId.Split(':');
+        interactionSequence[int.Parse(parts[0])].dialogueId = parts[1];
+    }
 }

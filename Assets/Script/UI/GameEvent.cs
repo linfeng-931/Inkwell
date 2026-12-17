@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class GameEvent
@@ -39,6 +40,8 @@ public static class GameEvent
     public static Action OnDialogueClosed;
     public static Action<string> OnDialogueLineUpdated;
     public static Action OnDialogueNextPressed;
+    // Action<prompt, choices, isMenu>
+    public static Action<string, List<DialogueChoice>, bool> OnChoicesRequested;
 
     // item introduction
     public static Action OnItemIntroOpened;

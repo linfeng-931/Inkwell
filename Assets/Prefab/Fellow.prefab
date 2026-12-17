@@ -11,8 +11,9 @@ GameObject:
   - component: {fileID: 994243763630655709}
   - component: {fileID: 1103127942541410106}
   - component: {fileID: 6502171760641691101}
+  - component: {fileID: 6407881604077013815}
   m_Layer: 0
-  m_Name: Felow
+  m_Name: Fellow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77,12 +78,43 @@ MonoBehaviour:
   interactOnce: 1
   interactionSequence:
   - actionType: 0
-    dialogueId: tree_start
-    dialogueType: 2
+    dialogueId: Fellow_firstEncounter
+    dialogueType: 1
     timeline: {fileID: 0}
     otherInteract:
       m_PersistentCalls:
         m_Calls: []
+--- !u!114 &6407881604077013815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152342182047514472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efc194345f2ce4a239aa4140175e2b8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlagListener
+  flagID: Fellow_refused
+  onUnlocked:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 6502171760641691101}
+        m_TargetAssemblyTypeName: Interaction, Assembly-CSharp
+        m_MethodName: SetDialogueId
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 0:Fellow_firstEncounter_choice2-2
+          m_BoolArgument: 0
+        m_CallState: 2
+  onLocked:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &5869738561166597431
 GameObject:
   m_ObjectHideFlags: 0

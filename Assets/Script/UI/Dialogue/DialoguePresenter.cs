@@ -1,9 +1,16 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class DialoguePresenter : MonoBehaviour
 {
     [SerializeField] private DialogueView largeView;
     [SerializeField] private WorldDialogueView mediumView;
+
+    [Header("Choice Views")]
+    [SerializeField] private ChoiceView inlineChoiceView;
+    [SerializeField] private ChoiceView menuChoiceView;
+    [SerializeField] private ChoiceView mediumChoiceView;
 
     [Header("Game Object Visual")]
     [SerializeField] private GamePlayHUD gamePlayHUD; // Player UI
@@ -12,11 +19,14 @@ public class DialoguePresenter : MonoBehaviour
 
     private IDialogueView currentView;
     private DialogueType currentType;
+    private bool choicePending;
+    private Coroutine choiceRoutine;
 
     void Start()
     {
         largeView.OnExit();
         mediumView.Close();
+        HideChoices();
     }
 
     private void OnEnable()
@@ -25,6 +35,7 @@ public class DialoguePresenter : MonoBehaviour
         GameEvent.OnDialogueLineUpdated += HandleLineUpdated;
         GameEvent.OnDialogueClosed += HandleDialogueClosed;
         GameEvent.OnDialogueNextPressed += HandleNextPressed;
+        GameEvent.OnChoicesRequested += HandleChoicesRequested;
     }
 
     private void OnDisable()
@@ -33,10 +44,13 @@ public class DialoguePresenter : MonoBehaviour
         GameEvent.OnDialogueLineUpdated -= HandleLineUpdated;
         GameEvent.OnDialogueClosed -= HandleDialogueClosed;
         GameEvent.OnDialogueNextPressed -= HandleNextPressed;
+        GameEvent.OnChoicesRequested -= HandleChoicesRequested;
     }
 
     private void HandleDialogueOpened(DialogueType type, Transform target)
     {
+        if (currentView != null) HandleDialogueClosed();
+
         currentType = type;
 
         if (type == DialogueType.Large)
@@ -51,10 +65,33 @@ public class DialoguePresenter : MonoBehaviour
             mediumView.Open(target);
         }
     }
-    
+
     private void HandleLineUpdated(string text)
     {
         currentView?.UpdateDialogueText(text);
+    }
+
+    private void HandleChoicesRequested(string prompt, List<DialogueChoice> choices, bool isMenu)
+    {
+        choicePending = true;
+        choiceRoutine = StartCoroutine(ShowChoices(prompt, choices, isMenu));
+    }
+
+    private IEnumerator ShowChoices(string prompt, List<DialogueChoice> choices, bool isMenu)
+    {
+        if (!isMenu)
+            yield return new WaitUntil(() => currentView == null || !currentView.IsTyping);
+
+        var view = isMenu ? menuChoiceView
+            : currentType == DialogueType.Medium ? mediumChoiceView
+            : inlineChoiceView;
+        view.Show(prompt, choices, OnChoiceSelected);
+    }
+
+    private void OnChoiceSelected(DialogueChoice choice)
+    {
+        choicePending = false;
+        DialogueManager.Instance.SelectChoice(choice);
     }
 
     private void HandleNextPressed()
@@ -66,7 +103,7 @@ public class DialoguePresenter : MonoBehaviour
         {
             currentView.CompleteText();
         }
-        else
+        else if (!choicePending)
         {
             DialogueManager.Instance.NextLine();
         }
@@ -74,6 +111,8 @@ public class DialoguePresenter : MonoBehaviour
 
     private void HandleDialogueClosed()
     {
+        HideChoices();
+
         if (currentType == DialogueType.Large)
         {
             UIManager.Instance.CloseTopPanel();
@@ -85,6 +124,18 @@ public class DialoguePresenter : MonoBehaviour
         }
 
         currentView = null;
+    }
+
+    private void HideChoices()
+    {
+        if (choiceRoutine != null)
+        {
+            StopCoroutine(choiceRoutine);
+            choiceRoutine = null;
+        }
+        choicePending = false;
+        inlineChoiceView.Hide();
+        menuChoiceView.Hide();
     }
 
     private void HidePlayerUI()

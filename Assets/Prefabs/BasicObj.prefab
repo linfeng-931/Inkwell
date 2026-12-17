@@ -18424,7 +18424,6 @@ MonoBehaviour:
   cutscenePosition: {fileID: 0}
   requireGroundedForCutscene: 0
   isCutsceneReady: 0
-  rebornDelay: 3
   sceneScaleFacesRight: 0
   canTurn: 1
   isFacingRight: 1
@@ -18441,6 +18440,7 @@ MonoBehaviour:
   outOffEnergy: {fileID: 8300000, guid: e73b6d8a5e0ab5949b7665d78388e027, type: 3}
   fullOffEnergy: {fileID: 8300000, guid: 26910f1e046491d44b3a6ebd4b080ddd, type: 3}
   hurtClip: {fileID: 8300000, guid: 60eaa309461f8f8478ddb5c8b48aebb4, type: 3}
+  loadout: {fileID: 0}
   canJump: 0
   jumpGraceAfterUnlock: 0.25
 --- !u!114 &7925442759219868613
@@ -18686,6 +18686,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialoguePresenter
   largeView: {fileID: 2070807268999906230}
   mediumView: {fileID: 7050625444221631244}
+  inlineChoiceView: {fileID: 0}
+  menuChoiceView: {fileID: 0}
+  mediumChoiceView: {fileID: 0}
   gamePlayHUD: {fileID: 67276813081218989}
   playerEnergy: {fileID: 5742222069716928868}
   playerHealth: {fileID: 5927650553674234230}
