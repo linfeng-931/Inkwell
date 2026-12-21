@@ -22,6 +22,8 @@ public class UIInputController : MonoBehaviour
         GameEvent.OnDialogueOpened += HandleDialogueOpened;
         GameEvent.OnDialogueClosed += HandleDialogueClosed;
         GameEvent.OnNoteStateChanged += HandleNoteStateChanged;
+        GameEvent.OnEnterStamp += EnterStamp;
+        GameEvent.OnEndStamp += EndStamp;
     }
 
     private void OnDisable()
@@ -34,6 +36,8 @@ public class UIInputController : MonoBehaviour
         GameEvent.OnDialogueOpened -= HandleDialogueOpened;
         GameEvent.OnDialogueClosed -= HandleDialogueClosed;
         GameEvent.OnNoteStateChanged -= HandleNoteStateChanged;
+        GameEvent.OnEnterStamp -= EnterStamp;
+        GameEvent.OnEndStamp -= EndStamp;
     }
 
     private void HandleUIInput(UIActionType type)
@@ -120,5 +124,15 @@ public class UIInputController : MonoBehaviour
         {
             GameInputManager.Instance.EnablePlayerInput();
         }
+    }
+
+    private void EnterStamp()
+    {
+        isInCutscene = true;
+    }
+
+    private void EndStamp()
+    {
+        isInCutscene = false;
     }
 }

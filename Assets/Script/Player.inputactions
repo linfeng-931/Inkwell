@@ -603,6 +603,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "CursorMove",
+                    "type": "Value",
+                    "id": "0d3948df-7bd2-498f-9594-0ae5d231f999",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "Stamp",
+                    "type": "Button",
+                    "id": "c820d73e-fa6c-4041-933f-a2a110e4526a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -971,17 +989,6 @@
                 },
                 {
                     "name": "",
-                    "id": "cf668be0-50c2-4d4c-a3fe-44498793331e",
-                    "path": "<Gamepad>/buttonEast",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Click",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "ba915e81-096f-4959-9604-61ae5894def3",
                     "path": "<Mouse>/scroll",
                     "interactions": "",
@@ -1188,6 +1195,39 @@
                     "action": "MapZoom",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "3031ccf4-a2fd-4f82-8819-15a8493dc465",
+                    "path": "<Gamepad>/leftStick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CursorMove",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0cf132c3-8e2f-48c0-a43b-57d87ad0a361",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Stamp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6dda9711-c798-4205-9b53-ce90e739ddb5",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Stamp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },

@@ -50,4 +50,6 @@ public static class GameEvent
 
     // note
     public static Action<string, int> OnNormalItemChanged;
+    public static Action OnEnterStamp;
+    public static Action OnEndStamp;
 }

@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
+
 public class NoteView : BasePanel
 {
     [Header("Marks")]
@@ -166,10 +167,12 @@ public class NoteView : BasePanel
         notePresenter?.OnNoteClosedByUI();
     }
 
-    public void ResetNote(int lastIndex, int targetSubPage, int maxSubPages)
+    public void ForceChangePage(int targetIndex, int lastIndex, int targetSubPage, int maxSubPages)
     {
+        if(targetIndex == lastIndex) return;
+
         marks[lastIndex].SetVisualAct(false);
-        marks[0].SetVisualAct(true);
+        marks[targetIndex].SetVisualAct(true);
 
         // disable current page
         majorPages[lastIndex].SetActive(false); 
@@ -180,15 +183,15 @@ public class NoteView : BasePanel
         // enable new mark
         if (targetSubPage == 0)
         {
-            marks[0].transform.SetParent(actMarkParent, false);
+            marks[targetIndex].transform.SetParent(actMarkParent, false);
         }
 
         // enable new page
-        majorPages[0].SetActive(true);
+        majorPages[targetIndex].SetActive(true);
 
-        for (int i = 0; i < majorPages[0].transform.childCount; i++)
+        for (int i = 0; i < majorPages[targetIndex].transform.childCount; i++)
         {
-            majorPages[0].transform.GetChild(i).gameObject.SetActive(i == targetSubPage);
+            majorPages[targetIndex].transform.GetChild(i).gameObject.SetActive(i == targetSubPage);
         }
 
         UpdateArrows(targetSubPage, maxSubPages);

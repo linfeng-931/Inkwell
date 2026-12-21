@@ -8,6 +8,7 @@ public enum InteractActionType
 {
     Dialogue,
     Timeline,
+    Stamp,
     Other
 }
 
@@ -121,6 +122,11 @@ public class Interaction : MonoBehaviour
 
                 case InteractActionType.Timeline:
                     action.timeline.TriggerTimeline();
+                    break;
+
+                case InteractActionType.Stamp:
+                    GameEvent.OnToggleNote?.Invoke();
+                    GameEvent.OnEnterStamp?.Invoke();
                     break;
 
                 case InteractActionType.Other:

@@ -17,9 +17,11 @@ public enum UIActionType
 {
     Cancel, 
     ToggleNote, 
-    DialogueNext
+    DialogueNext,
+    Stamp
 }
 
+[DefaultExecutionOrder(-100)]
 public class GameInputManager : MonoBehaviour
 {
     public static GameInputManager Instance {get; private set;}
@@ -44,6 +46,12 @@ public class GameInputManager : MonoBehaviour
     public InputActionReference cancelAction;
     public InputActionReference toggleNoteAction;
     public InputActionReference dialogueAction;
+    public InputActionReference pointAction;
+    public InputActionReference cursorMoveAction;
+    public InputActionReference stampAction;
+
+    public Vector2 CursorMoveInput => cursorMoveAction?.action?.ReadValue<Vector2>() ?? Vector2.zero;
+    public event Action<Vector2> PointMoved;
 
     // Continuous states
     public Vector2 MoveInput => moveAction?.action?.ReadValue<Vector2>() ?? Vector2.zero;
@@ -117,6 +125,8 @@ public class GameInputManager : MonoBehaviour
         cancelAction.action.performed += OnCancel;
         toggleNoteAction.action.performed += OnToggleNote;
         dialogueAction.action.performed += OnDialogue;
+        pointAction.action.performed += OnPoint;
+        stampAction.action.performed += OnStamp;
     }
 
     private void OnDisable()
@@ -133,6 +143,8 @@ public class GameInputManager : MonoBehaviour
         cancelAction.action.performed -= OnCancel;
         toggleNoteAction.action.performed -= OnToggleNote;
         dialogueAction.action.performed -= OnDialogue;
+        pointAction.action.performed -= OnPoint;
+        stampAction.action.performed -= OnStamp;
     }
 
     // Player event
@@ -147,7 +159,9 @@ public class GameInputManager : MonoBehaviour
     private void OnCancel(InputAction.CallbackContext ctx) => GameEvent.OnUIActionTriggered?.Invoke(UIActionType.Cancel);
     private void OnToggleNote(InputAction.CallbackContext ctx) => GameEvent.OnUIActionTriggered?.Invoke(UIActionType.ToggleNote);
     private void OnDialogue(InputAction.CallbackContext ctx) => GameEvent.OnUIActionTriggered?.Invoke(UIActionType.DialogueNext);
-    
+    private void OnPoint(InputAction.CallbackContext ctx) => PointMoved?.Invoke(ctx.ReadValue<Vector2>());
+    private void OnStamp(InputAction.CallbackContext ctx) => GameEvent.OnUIActionTriggered?.Invoke(UIActionType.Stamp);
+
     private Coroutine switchMapCoroutine;
 
     public void EnableUIInput() => SwitchMapNextFrame(uiMap, playerMap);

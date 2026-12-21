@@ -6,6 +6,9 @@ public class NotePresenter : MonoBehaviour
     [SerializeField] private NoteView view;
     [SerializeField] private ItemIntroViewForNote itemIntroViewForNote;
     [SerializeField] private SettingView settingView;
+    [SerializeField] private GameObject disButtonPanel;
+    [SerializeField] private GameObject stampCursor;
+
     private CanvasGroup viewCanvasGroup;
     private NoteModel model;
 
@@ -13,12 +16,15 @@ public class NotePresenter : MonoBehaviour
 
     // for story
     public bool canOpenNote {get; set;} = true;
+    public bool canCloseNote {get; set;} = true;
 
     private void Awake()
     {
         viewCanvasGroup = view.GetComponent<CanvasGroup>();
         model = new NoteModel();
         view.Initialize(this);
+        disButtonPanel.SetActive(false);
+        stampCursor.SetActive(false);
     }
 
     private void Start()
@@ -32,11 +38,15 @@ public class NotePresenter : MonoBehaviour
     private void OnEnable()
     {
         GameEvent.OnToggleNote += ToggleNote;
+        GameEvent.OnEnterStamp += EnterStamp;
+        GameEvent.OnEndStamp += EndStamp;
     }
 
     private void OnDisable()
     {
         GameEvent.OnToggleNote -= ToggleNote;
+        GameEvent.OnEnterStamp -= EnterStamp;
+        GameEvent.OnEndStamp -= EndStamp;
     }
 
     public void SetCanOpenNote(bool canOpen)
@@ -51,6 +61,7 @@ public class NotePresenter : MonoBehaviour
     public void ToggleNote()
     {
         if(!canOpenNote) return;
+        if(!canCloseNote) return;
 
         if (isNoteOpen)
         {
@@ -121,7 +132,31 @@ public class NotePresenter : MonoBehaviour
         int lastIndex = model.majorIndex;
         model.majorIndex = 0;
 
-        view.ResetNote(lastIndex, model.GetCurrentSubPage(), model.subPageAmount[0]);
+        view.ForceChangePage(0, lastIndex, model.GetCurrentSubPage(), model.subPageAmount[0]);
         settingView.Reset();
+    }
+
+    public void DisInterable(bool canInterate)
+    {
+        disButtonPanel.SetActive(!canInterate);
+    }
+
+    public void EnterStamp()
+    {
+        canCloseNote = false;
+        stampCursor.SetActive(true);
+
+        int lastIndex = model.majorIndex;
+        model.majorIndex = 2;
+
+        view.ForceChangePage(2, lastIndex, model.GetCurrentSubPage(), model.subPageAmount[0]);
+        DisInterable(false);
+    }
+
+    public void EndStamp()
+    {
+        canCloseNote = true;
+        stampCursor.SetActive(false);
+        DisInterable(true);
     }
 }
