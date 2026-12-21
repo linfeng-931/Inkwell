@@ -2,12 +2,18 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(RectTransform))]
 public class StampCursor : MonoBehaviour
 {
     [SerializeField] private Vector2 offset;
     [SerializeField] private float stickSpeed = 1f;
+    [SerializeField] private StampArea validArea;
+    [SerializeField] private Image image;
+
+    public Color defaultColor;
+    public Color disableColor;
 
     public event Action<Vector2> Stamped;
 
@@ -15,12 +21,15 @@ public class StampCursor : MonoBehaviour
     private RectTransform parentRect;
     private Canvas canvas;
     private Vector2 cursorPos;
+    private bool canStamp;
 
     void Awake()
     {
         rectTransform = (RectTransform)transform;
         parentRect = (RectTransform)rectTransform.parent;
         canvas = GetComponentInParent<Canvas>().rootCanvas;
+        canStamp = false;
+        image.color = disableColor;
     }
 
     void OnEnable()
@@ -51,6 +60,7 @@ public class StampCursor : MonoBehaviour
 
     void Update()
     {
+        // handle cursor follow
         cursorPos += GameInputManager.Instance.CursorMoveInput * 
             (stickSpeed * Screen.height * Time.unscaledDeltaTime);
 
@@ -64,6 +74,8 @@ public class StampCursor : MonoBehaviour
 
     private void OnUIAction(UIActionType type)
     {
+        if(!canStamp) return;
+
         if (type == UIActionType.Stamp) {
             Stamped?.Invoke(cursorPos);
             Debug.Log(cursorPos);
@@ -81,6 +93,23 @@ public class StampCursor : MonoBehaviour
                 parentRect, screenPos, cam, out Vector3 worldPos))
         {
             rectTransform.position = worldPos;
+        }
+
+        IsStampInArea(screenPos, cam);
+    }
+
+    private void IsStampInArea(Vector2 screenPos, Camera cam)
+    {
+        // detect stamp pos to change stampDefaultColor
+        if(canStamp && !validArea.Contains(screenPos, cam))
+        {
+            canStamp = false;
+            image.color = disableColor;
+        }
+        else if(!canStamp && validArea.Contains(screenPos, cam))
+        {
+            canStamp = true;
+            image.color = defaultColor;
         }
     }
 }
