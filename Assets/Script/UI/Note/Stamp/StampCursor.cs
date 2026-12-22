@@ -15,8 +15,6 @@ public class StampCursor : MonoBehaviour
     public Color defaultColor;
     public Color disableColor;
 
-    public event Action<Vector2> Stamped;
-
     private RectTransform rectTransform;
     private RectTransform parentRect;
     private Canvas canvas;
@@ -77,9 +75,7 @@ public class StampCursor : MonoBehaviour
         if(!canStamp) return;
 
         if (type == UIActionType.Stamp) {
-            Stamped?.Invoke(cursorPos);
-            Debug.Log(cursorPos);
-            GameEvent.OnEndStamp.Invoke();
+            GameEvent.OnEndStamp.Invoke(cursorPos);
         }
     }
 

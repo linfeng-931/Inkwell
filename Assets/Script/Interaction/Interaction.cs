@@ -26,6 +26,9 @@ public class InteractAction
     [ShowIf(nameof(actionType), InteractActionType.Timeline)]
     public TimelineSequenceController timeline;
 
+    [ShowIf(nameof(actionType), InteractActionType.Stamp)]
+    public string stampId;
+
     [ShowIf(nameof(actionType), InteractActionType.Other)]
     public UnityEvent otherInteract;
 }
@@ -126,7 +129,7 @@ public class Interaction : MonoBehaviour
 
                 case InteractActionType.Stamp:
                     GameEvent.OnToggleNote?.Invoke();
-                    GameEvent.OnEnterStamp?.Invoke();
+                    GameEvent.OnEnterStamp?.Invoke(action.stampId);
                     break;
 
                 case InteractActionType.Other:

@@ -7,7 +7,6 @@ public class NotePresenter : MonoBehaviour
     [SerializeField] private ItemIntroViewForNote itemIntroViewForNote;
     [SerializeField] private SettingView settingView;
     [SerializeField] private GameObject disButtonPanel;
-    [SerializeField] private GameObject stampCursor;
 
     private CanvasGroup viewCanvasGroup;
     private NoteModel model;
@@ -24,7 +23,6 @@ public class NotePresenter : MonoBehaviour
         model = new NoteModel();
         view.Initialize(this);
         disButtonPanel.SetActive(false);
-        stampCursor.SetActive(false);
     }
 
     private void Start()
@@ -141,10 +139,9 @@ public class NotePresenter : MonoBehaviour
         disButtonPanel.SetActive(!canInterate);
     }
 
-    public void EnterStamp()
+    public void EnterStamp(string stampId)
     {
         canCloseNote = false;
-        stampCursor.SetActive(true);
 
         int lastIndex = model.majorIndex;
         model.majorIndex = 2;
@@ -153,10 +150,9 @@ public class NotePresenter : MonoBehaviour
         DisInterable(false);
     }
 
-    public void EndStamp()
+    public void EndStamp(Vector2 pos)
     {
         canCloseNote = true;
-        stampCursor.SetActive(false);
         DisInterable(true);
     }
 }

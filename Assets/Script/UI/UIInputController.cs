@@ -126,12 +126,12 @@ public class UIInputController : MonoBehaviour
         }
     }
 
-    private void EnterStamp()
+    private void EnterStamp(string stampId)
     {
         isInCutscene = true;
     }
 
-    private void EndStamp()
+    private void EndStamp(Vector2 pos)
     {
         isInCutscene = false;
     }
