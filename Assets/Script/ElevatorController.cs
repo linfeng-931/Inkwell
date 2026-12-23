@@ -77,13 +77,20 @@ public class ElevatorController : MonoBehaviour
     public float moveDuration = 3f;
     public float doorDuration = 1f;
 
+    [Header("Cabin Area")]
+    public BoxCollider cabinArea; // inside of elevator
+    private PlayerController rider;
 
     private Coroutine moveCoroutine;
     private FloorData currentFloor;
+    private float gearX;
+    private float gearZ;
 
-    void Awake()
+    void Start()
     {
         currentFloor = floors[0];
+        gearX = currentFloor.rightGearX;
+        gearZ = currentFloor.leftGearZ;
         GoToFloor(defaultFloor);
         foreach(FloorData floor in floors)
         {
@@ -104,24 +111,29 @@ public class ElevatorController : MonoBehaviour
     /// <param name="floorNumber"></param>
     public void GoToFloor(int floorNumber)
     {
-        FloorData targetFloor = GetFloorData(floorNumber);
+        if (moveCoroutine != null) return;
 
-        if(currentFloor.floor == targetFloor.floor) return; // already at the floor
+        FloorData target = GetFloorData(floorNumber);
+        if (target == null) return;
 
-        // handle interaction script (for call the elevator)
-        floors.First(x => x.floor == currentFloor.floor).interaction.enabled = true;
-        targetFloor.interaction.enabled = false;
-
-        currentFloor = targetFloor; // update current floor
-
-        if (targetFloor == null) return;
-
-        if (moveCoroutine != null)
+        if (target.floor == currentFloor.floor)
         {
-            StopCoroutine(moveCoroutine);
+            moveCoroutine = StartCoroutine(OpenDoors(target));
+            return;
         }
 
-        moveCoroutine = StartCoroutine(MoveElevator(targetFloor));
+        currentFloor.interaction.enabled = true;
+        target.interaction.enabled = false;
+        currentFloor = target;
+
+        moveCoroutine = StartCoroutine(MoveElevator(target));
+    }
+
+    private IEnumerator OpenDoors(FloorData floor)
+    {
+        yield return StartCoroutine(OpenOutsideDoor(floor));
+        yield return StartCoroutine(OpenInsideDoors(floor.floor));
+        moveCoroutine = null;
     }
 
     private FloorData GetFloorData(int floorNumber)
@@ -378,138 +390,74 @@ public class ElevatorController : MonoBehaviour
         }
     }
 
-    // �q�貾�ʵ{��
     private IEnumerator MoveElevator(FloorData target)
     {
-        // ���ʫe���������Υ~��
+        PlayerController player = MapManager.Instance.player.GetComponent<PlayerController>();
+        if (cabinArea.bounds.Contains(player.col.bounds.center))
+        {
+            rider = player;
+            rider.SetElevatorRide(true);
+        }
+
         yield return StartCoroutine(CloseAllDoorsTogether());
 
-        // �O����l��m
-        Vector3 elevatorStart = elevatorBox.localPosition;
-
-        // Rope ��l BlendShape
-        float ropeStart = ropeSkinMesh.GetBlendShapeWeight(
-            ropeBlendShapeIndex
-        );
-
-        // �O���|�ӥk����
-        Vector3 rightGear1Start = rightGear1.localEulerAngles;
-        Vector3 rightGear2Start = rightGear2.localEulerAngles;
-        Vector3 rightGear3Start = rightGear3.localEulerAngles;
-        Vector3 rightGear4Start = rightGear4.localEulerAngles;
-
-        // �O��������
-        Vector3 leftGearStart = leftGear.localEulerAngles;
-
-        // �q��ؼЦ�m
-        Vector3 elevatorTarget = new Vector3(
-            elevatorStart.x,
-            target.elevatorY,
-            elevatorStart.z
-        );
+        Vector3 startPos = elevatorBox.localPosition;
+        Vector3 targetPos = new Vector3(startPos.x, target.elevatorY, startPos.z);
+        float ropeStart = ropeSkinMesh.GetBlendShapeWeight(ropeBlendShapeIndex);
+        float gearXStart = gearX;
+        float gearZStart = gearZ;
 
         float elapsed = 0f;
-
-        // ���Ʋ���
         while (elapsed < moveDuration)
         {
             elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / moveDuration); // 緩起緩停
 
-            float t = moveDuration <= 0f
-                ? 1f
-                : Mathf.Clamp01(elapsed / moveDuration);
-
-            // �q�貾�� Y �b
-            elevatorBox.localPosition = Vector3.Lerp(
-                elevatorStart,
-                elevatorTarget,
-                t
-            );
-
-            // Rope BlendShape
-            ropeSkinMesh.SetBlendShapeWeight(
-                ropeBlendShapeIndex,
-                Mathf.Lerp(ropeStart, target.ropeWeight, t)
-            );
-
-            // �k���� 1
-            rightGear1.localEulerAngles = new Vector3(
-                Mathf.LerpAngle(rightGear1Start.x, target.rightGearX, t),
-                0f,
-                -90f
-            );
-
-            // �k���� 2
-            rightGear2.localEulerAngles = new Vector3(
-                Mathf.LerpAngle(rightGear2Start.x, target.rightGearX, t),
-                0f,
-                -90f
-            );
-
-            // �k���� 3
-            rightGear3.localEulerAngles = new Vector3(
-                Mathf.LerpAngle(rightGear3Start.x, target.rightGearX, t),
-                0f,
-                -90f
-            );
-
-            // �k���� 4
-            rightGear4.localEulerAngles = new Vector3(
-                Mathf.LerpAngle(rightGear4Start.x, target.rightGearX, t),
-                0f,
-                -90f
-            );
-
-            // ������ Z �b
-            leftGear.localEulerAngles = new Vector3(
-                0f,
-                90f,
-                Mathf.LerpAngle(leftGearStart.z, target.leftGearZ, t)
-            );
+            MoveBox(Vector3.Lerp(startPos, targetPos, t));
+            ropeSkinMesh.SetBlendShapeWeight(ropeBlendShapeIndex, Mathf.Lerp(ropeStart, target.ropeWeight, t));
+            SetGears(
+                Mathf.LerpAngle(gearXStart, target.rightGearX, t),
+                Mathf.LerpAngle(gearZStart, target.leftGearZ, t));
 
             yield return null;
         }
 
-        // �T�O�̫��m���T
-        elevatorBox.localPosition = elevatorTarget;
+        MoveBox(targetPos); 
+        ropeSkinMesh.SetBlendShapeWeight(ropeBlendShapeIndex, target.ropeWeight);
+        SetGears(target.rightGearX, target.leftGearZ);
 
-        ropeSkinMesh.SetBlendShapeWeight(
-            ropeBlendShapeIndex,
-            target.ropeWeight
-        );
-
-        // �|�ӥk�����̲ר���
-        rightGear1.localEulerAngles = new Vector3(
-    target.rightGearX, 0f, -90f
-);
-
-        rightGear2.localEulerAngles = new Vector3(
-            target.rightGearX, 0f, -90f
-        );
-
-        rightGear3.localEulerAngles = new Vector3(
-            target.rightGearX, 0f, -90f
-        );
-
-        rightGear4.localEulerAngles = new Vector3(
-            target.rightGearX, 0f, -90f
-        );
-
-        // �������̲ר���
-        leftGear.localEulerAngles = new Vector3(
-            0f,
-            90f,
-            target.leftGearZ
-        );
-
-        // ��F��}�ҫ��w�Ӽh�~��
         yield return StartCoroutine(OpenOutsideDoor(target));
-
-        // �}�ҫ��w��V������
         yield return StartCoroutine(OpenInsideDoors(target.floor));
 
-        moveCoroutine = null;
+        // unlock player and rig
+        if (rider != null)
+        {
+            rider.SetElevatorRide(false);
+            rider = null;
+        }
 
-        // Debug.Log("�q���F " + target.floor + "F");
+        moveCoroutine = null;
+    }
+
+    private void SetGears(float x, float z)
+    {
+        gearX = x;
+        gearZ = z;
+
+        Quaternion right = Quaternion.Euler(x, 0f, -90f);
+        rightGear1.localRotation = right;
+        rightGear2.localRotation = right;
+        rightGear3.localRotation = right;
+        rightGear4.localRotation = right;
+        leftGear.localRotation = Quaternion.Euler(0f, 90f, z);
+    }
+
+    private void MoveBox(Vector3 localPos)
+    {
+        Vector3 before = elevatorBox.position;
+        elevatorBox.localPosition = localPos;
+
+        if (rider != null)
+            rider.transform.position += elevatorBox.position - before;
     }
 }

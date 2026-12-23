@@ -205,6 +205,10 @@ public class PlayerController : MonoBehaviour
     private bool wasCanMove = true;
     [SerializeField] private float jumpGraceAfterUnlock = 0.25f;
 
+    [Header("Elevator")]
+    public bool isRidingElevator { get; private set; }
+    private RigidbodyInterpolation savedInterpolation;
+
     private void Awake()
     {
         //init components
@@ -248,6 +252,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (isRidingElevator) return;
         isGrounded = Physics.CheckSphere(groundCheck.position, groundCheckRadius, groundLayer);
 
         bool canMoveNow = CanMove;
@@ -275,6 +280,7 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (isRidingElevator) return;
         currentState.FixedUpdate();
     }
 
@@ -594,6 +600,28 @@ public class PlayerController : MonoBehaviour
         }
         transform.position = targetPosition;
         Physics.SyncTransforms();
+    }
+
+    public void SetElevatorRide(bool riding)
+    {
+        if (riding == isRidingElevator) return;
+
+        if (riding)
+        {
+            StopMovement();
+            currentMoveX = 0f;
+            savedInterpolation = rig.interpolation;
+            rig.interpolation = RigidbodyInterpolation.None;
+            rig.isKinematic = true;
+        }
+        else
+        {
+            rig.isKinematic = false;
+            rig.interpolation = savedInterpolation;
+            inputBufferManager.BlockInput(PlayerActionType.Jump, jumpGraceAfterUnlock);
+        }
+
+        isRidingElevator = riding;
     }
 
     #region GameEvent

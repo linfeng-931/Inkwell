@@ -83,19 +83,15 @@ public class Interaction : MonoBehaviour
     private void OnDisable()
     {
         GameEvent.OnWorldInteractPressed -= HandleInteractPressed;
-        keyAnimator.SetTrigger("hide");
+        isPlayerInRange = false;
+        UpdateUIState(false);
     }
 
     private void UpdateUIState(bool show)
     {
-        if (show)
-        {
-            keyAnimator.SetTrigger("show");
-        }
-        else
-        {
-            keyAnimator.SetTrigger("hide");
-        }
+        keyAnimator.ResetTrigger("show");
+        keyAnimator.ResetTrigger("hide");
+        keyAnimator.SetTrigger(show ? "show" : "hide");
     }
 
     private void HandleInteractPressed()
@@ -105,7 +101,6 @@ public class Interaction : MonoBehaviour
         if (interactOnce)
         {
             hasInteracted = true;
-            UpdateUIState(false);
             GameEvent.OnWorldInteractPressed -= HandleInteractPressed;
         }
 
@@ -138,6 +133,8 @@ public class Interaction : MonoBehaviour
                     break;
             }
         }
+
+        UpdateUIState(false);
     }
 
     public void SetPuzzleComplete()

@@ -3264,8 +3264,9 @@ MonoBehaviour:
     doorCollider: {fileID: 1073552433}
     interaction: {fileID: 572673771}
   defaultFloor: 0
-  moveDuration: 3
-  doorDuration: 1
+  moveDuration: 2.5
+  doorDuration: 0.8
+  cabinArea: {fileID: 1698962166}
 --- !u!1 &289838152
 GameObject:
   m_ObjectHideFlags: 0
@@ -8396,13 +8397,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 785042582}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.08715578, y: 0, z: 0, w: 0.9961947}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -0.14}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1684830570}
-  m_LocalEulerAnglesHint: {x: 10, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &785042584
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10208,7 +10209,7 @@ Transform:
   m_GameObject: {fileID: 1028837180}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.484, y: 0.165, z: 0}
+  m_LocalPosition: {x: -1.35, y: -1.72, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12005,6 +12006,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8224300602843702234, guid: 0c869698ae98e554cb15b83979c85fd9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1698962165}
     - targetCorrespondingSourceObject: {fileID: 7615215086534503058, guid: 0c869698ae98e554cb15b83979c85fd9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1346857793}
@@ -12109,6 +12113,11 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 6330514559016417318, guid: 0c869698ae98e554cb15b83979c85fd9, type: 3}
+--- !u!4 &1095278932 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8224300602843702234, guid: 0c869698ae98e554cb15b83979c85fd9, type: 3}
+  m_PrefabInstance: {fileID: 1095278921}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1097963597
 GameObject:
   m_ObjectHideFlags: 0
@@ -14454,7 +14463,7 @@ Transform:
   m_GameObject: {fileID: 1346857792}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.79, y: 0, z: 0}
+  m_LocalPosition: {x: -0.097, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14472,7 +14481,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39d3fa57fb56046d49a5a6b5c34418e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interaction
-  detectionRange: 1.08
+  detectionRange: 0.7
   interactionKeyUI: {fileID: 1674266733}
   keyAnimator: {fileID: 1175085106}
   dialogueAnchor: {fileID: 1028837181}
@@ -17981,6 +17990,59 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8603677990836465279, guid: 70ce00c6174f06e46bf2b4604f864341, type: 3}
+--- !u!1 &1698962164
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1698962165}
+  - component: {fileID: 1698962166}
+  m_Layer: 0
+  m_Name: cabinArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1698962165
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1698962164}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1095278932}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1698962166
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1698962164}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4.225214, y: 3.6086154, z: 2.029323}
+  m_Center: {x: 0.011437416, y: 0.06911969, z: 0.011436999}
 --- !u!4 &1708569253 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2eb4f72234d974547801c8e65b9360fa, type: 3}
