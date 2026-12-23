@@ -26,7 +26,8 @@ public class ChoiceButton : MonoBehaviour
 
     public void Show(DialogueChoice choice, Action<DialogueChoice> onClick)
     {
-        label.text = choice.text;
+        label.text = choice.locked && !string.IsNullOrEmpty(choice.lockedText) ? choice.lockedText : choice.text;
+        button.interactable = !choice.locked;
 
         foreach (var style in styles)
         {

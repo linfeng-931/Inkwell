@@ -14,6 +14,9 @@ public class DialogueChoice
     public string text;
     public string style; // style key (dialogue choice, only choice)
     public string condition; // show condition
+    public bool showLocked;
+    public string lockedText;
+    [System.NonSerialized] public bool locked;
     public string nextId; // the dialogue id after choice
     public List<DialogueAction> actions;
 }

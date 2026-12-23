@@ -83,6 +83,7 @@ public class Interaction : MonoBehaviour
     private void OnDisable()
     {
         GameEvent.OnWorldInteractPressed -= HandleInteractPressed;
+        keyAnimator.SetTrigger("hide");
     }
 
     private void UpdateUIState(bool show)

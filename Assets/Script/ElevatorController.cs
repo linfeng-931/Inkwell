@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using System.Collections;
+using System.Linq;
 
 public class ElevatorController : MonoBehaviour
 {
@@ -16,7 +17,7 @@ public class ElevatorController : MonoBehaviour
         [Header("Rope BlendShape Weight")]
         public float ropeWeight;
 
-        [Header("Right Gears X Rotation (4­Ó)")]
+        [Header("Right Gears X Rotation (4ï¿½ï¿½)")]
         public float rightGearX;
 
         [Header("Left Gear Z Rotation")]
@@ -26,6 +27,9 @@ public class ElevatorController : MonoBehaviour
         public SkinnedMeshRenderer doorSkinMesh;
         public int doorBlendShapeIndex = 0;
         public BoxCollider doorCollider;
+
+        [Header("Interact")]
+        public Interaction interaction;
     }
 
     [Header("Elevator Objects")]
@@ -35,7 +39,7 @@ public class ElevatorController : MonoBehaviour
     public SkinnedMeshRenderer ropeSkinMesh;
     public int ropeBlendShapeIndex = 0;
 
-    [Header("Right Gears (4­Ó)")]
+    [Header("Right Gears (4ï¿½ï¿½)")]
     public Transform rightGear1;
     public Transform rightGear2;
     public Transform rightGear3;
@@ -67,6 +71,7 @@ public class ElevatorController : MonoBehaviour
 
     [Header("Floor Settings")]
     public FloorData[] floors;
+    public int defaultFloor;
 
     [Header("Movement Settings")]
     public float moveDuration = 3f;
@@ -74,17 +79,42 @@ public class ElevatorController : MonoBehaviour
 
 
     private Coroutine moveCoroutine;
+    private FloorData currentFloor;
 
-    // ±q¨ä¥L Script ©I¥s
+    void Awake()
+    {
+        currentFloor = floors[0];
+        GoToFloor(defaultFloor);
+        foreach(FloorData floor in floors)
+        {
+            if(floor.floor == defaultFloor)
+            {
+                floor.interaction.enabled = false;
+            }
+            else
+            {
+                floor.interaction.enabled = true;
+            }
+        }
+    }
+
+    /// <summary>
+    /// change floor
+    /// </summary>
+    /// <param name="floorNumber"></param>
     public void GoToFloor(int floorNumber)
     {
         FloorData targetFloor = GetFloorData(floorNumber);
 
-        if (targetFloor == null)
-        {
-            Debug.LogWarning("§ä¤£¨ì¼Ó¼h¡G" + floorNumber);
-            return;
-        }
+        if(currentFloor.floor == targetFloor.floor) return; // already at the floor
+
+        // handle interaction script (for call the elevator)
+        floors.First(x => x.floor == currentFloor.floor).interaction.enabled = true;
+        targetFloor.interaction.enabled = false;
+
+        currentFloor = targetFloor; // update current floor
+
+        if (targetFloor == null) return;
 
         if (moveCoroutine != null)
         {
@@ -94,7 +124,6 @@ public class ElevatorController : MonoBehaviour
         moveCoroutine = StartCoroutine(MoveElevator(targetFloor));
     }
 
-    // ´M§ä¼Ó¼h
     private FloorData GetFloorData(int floorNumber)
     {
         foreach (FloorData floor in floors)
@@ -108,18 +137,18 @@ public class ElevatorController : MonoBehaviour
         return null;
     }
 
-    // ÀË¬d BlendShape ¬O§_¦³®Ä
+    // ï¿½Ë¬d BlendShape ï¿½Oï¿½_ï¿½ï¿½ï¿½ï¿½
     private bool IsValidBlendShape(
         SkinnedMeshRenderer mesh,
         int index)
     {
         return mesh != null &&
-               mesh.sharedMesh != null &&
-               index >= 0 &&
-               index < mesh.sharedMesh.blendShapeCount;
+            mesh.sharedMesh != null &&
+            index >= 0 &&
+            index < mesh.sharedMesh.blendShapeCount;
     }
 
-    // ®Ú¾Úªùªº BlendShape ±±¨î Collider
+    // ï¿½Ú¾Úªï¿½ï¿½ï¿½ BlendShape ï¿½ï¿½ï¿½ï¿½ Collider
     private void UpdateDoorCollider(
         float weight,
         BoxCollider doorCollider)
@@ -127,12 +156,12 @@ public class ElevatorController : MonoBehaviour
         if (doorCollider == null)
             return;
 
-        // 100 = ¶}ªù¡ACollider Ãö³¬
-        // 0 = Ãöªù¡ACollider ¶}±Ò
+        // 100 = ï¿½}ï¿½ï¿½ï¿½ACollider ï¿½ï¿½ï¿½ï¿½
+        // 0 = ï¿½ï¿½ï¿½ï¿½ï¿½ACollider ï¿½}ï¿½ï¿½
         doorCollider.enabled = weight < 100f;
     }
 
-    // ³]©wªùªº BlendShape
+    // ï¿½]ï¿½wï¿½ï¿½ï¿½ï¿½ BlendShape
     private void SetDoorWeight(
         SkinnedMeshRenderer mesh,
         int index,
@@ -146,7 +175,7 @@ public class ElevatorController : MonoBehaviour
         UpdateDoorCollider(weight, doorCollider);
     }
 
-    // ¥­·Æ½Õ¾ãªùªº BlendShape
+    // ï¿½ï¿½ï¿½Æ½Õ¾ï¿½ï¿½ï¿½ï¿½ BlendShape
     private IEnumerator AnimateDoor(
     SkinnedMeshRenderer mesh,
     int index,
@@ -197,7 +226,7 @@ public class ElevatorController : MonoBehaviour
 
     private IEnumerator CloseAllDoorsTogether()
     {
-        // ¦P®É±Ò°Ê¨â®°¤ºªù
+        // ï¿½Pï¿½É±Ò°Ê¨â®°ï¿½ï¿½ï¿½ï¿½
         Coroutine leftDoor = StartCoroutine(AnimateDoor(
             insideLeftDoor,
             insideLeftBlendShapeIndex,
@@ -212,7 +241,7 @@ public class ElevatorController : MonoBehaviour
             insideRightCollider
         ));
 
-        // ¦P®É±Ò°Ê©Ò¦³¼Ó¼h¥~ªù
+        // ï¿½Pï¿½É±Ò°Ê©Ò¦ï¿½ï¿½Ó¼hï¿½~ï¿½ï¿½
         Coroutine[] outsideDoors = new Coroutine[floors.Length];
 
         for (int i = 0; i < floors.Length; i++)
@@ -227,7 +256,7 @@ public class ElevatorController : MonoBehaviour
             ));
         }
 
-        // µ¥«Ý©Ò¦³ªù³£Ãö³¬
+        // ï¿½ï¿½ï¿½Ý©Ò¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         yield return leftDoor;
         yield return rightDoor;
 
@@ -237,7 +266,7 @@ public class ElevatorController : MonoBehaviour
         }
     }
 
-    // Ãö³¬¹q±è¤ºªù
+    // ï¿½ï¿½ï¿½ï¿½ï¿½qï¿½è¤ºï¿½ï¿½
     private IEnumerator CloseInsideDoors()
     {
         yield return StartCoroutine(AnimateDoor(
@@ -255,8 +284,8 @@ public class ElevatorController : MonoBehaviour
         ));
     }
 
-    // Ãö³¬©Ò¦³¼Ó¼h¥~ªù
-    // ¤£Ãö³¬ Renderer¡A¥u½Õ¾ã BlendShape
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ò¦ï¿½ï¿½Ó¼hï¿½~ï¿½ï¿½
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Rendererï¿½Aï¿½uï¿½Õ¾ï¿½ BlendShape
     private IEnumerator CloseAllOutsideDoors()
     {
         foreach (FloorData floor in floors)
@@ -270,14 +299,14 @@ public class ElevatorController : MonoBehaviour
         }
     }
 
-    // ¶}±Ò«ü©w¼Ó¼h¥~ªù
-    // ¶}±Ò«ü©w¼Ó¼h¥~ªù
+    // ï¿½}ï¿½Ò«ï¿½ï¿½wï¿½Ó¼hï¿½~ï¿½ï¿½
+    // ï¿½}ï¿½Ò«ï¿½ï¿½wï¿½Ó¼hï¿½~ï¿½ï¿½
     private IEnumerator OpenOutsideDoor(FloorData floor)
     {
-        // 2F ¯S®í³B²z
+        // 2F ï¿½Sï¿½ï¿½ï¿½Bï¿½z
         if (floor.floor == 2)
         {
-            // BlendShape ½Õ¾ã¬° 1
+            // BlendShape ï¿½Õ¾ã¬° 1
             SetDoorWeight(
                 floor.doorSkinMesh,
                 floor.doorBlendShapeIndex,
@@ -285,10 +314,10 @@ public class ElevatorController : MonoBehaviour
                 floor.doorCollider
             );
 
-            // µ¥«Ý 0.5 ¬í
+            // ï¿½ï¿½ï¿½ï¿½ 0.5 ï¿½ï¿½
             yield return new WaitForSeconds(secondFloorDoorWait);
 
-            // BlendShape ½Õ¦^ 0
+            // BlendShape ï¿½Õ¦^ 0
             SetDoorWeight(
                 floor.doorSkinMesh,
                 floor.doorBlendShapeIndex,
@@ -298,7 +327,7 @@ public class ElevatorController : MonoBehaviour
         }
         else
         {
-            // ¨ä¥L¼Ó¼hºû«ù­ì¥»¶}ªù°Êµe
+            // ï¿½ï¿½Lï¿½Ó¼hï¿½ï¿½ï¿½ï¿½ï¿½ì¥»ï¿½}ï¿½ï¿½ï¿½Êµe
             yield return StartCoroutine(AnimateDoor(
                 floor.doorSkinMesh,
                 floor.doorBlendShapeIndex,
@@ -308,12 +337,12 @@ public class ElevatorController : MonoBehaviour
         }
     }
 
-    // ¶}±Ò¹q±è¤ºªù
+    // ï¿½}ï¿½Ò¹qï¿½è¤ºï¿½ï¿½
     private IEnumerator OpenInsideDoors(int floorNumber)
     {
         if (floorNumber == 4)
         {
-            // 4F¡G¶}¥ªªù
+            // 4Fï¿½Gï¿½}ï¿½ï¿½ï¿½ï¿½
             yield return StartCoroutine(AnimateDoor(
                 insideLeftDoor,
                 insideLeftBlendShapeIndex,
@@ -321,7 +350,7 @@ public class ElevatorController : MonoBehaviour
                 insideLeftCollider
             ));
 
-            // ¥kªù«O«ùÃö³¬
+            // ï¿½kï¿½ï¿½ï¿½Oï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             SetDoorWeight(
                 insideRightDoor,
                 insideRightBlendShapeIndex,
@@ -331,7 +360,7 @@ public class ElevatorController : MonoBehaviour
         }
         else
         {
-            // ¨ä¥L¼Ó¼h¡G¶}¥kªù
+            // ï¿½ï¿½Lï¿½Ó¼hï¿½Gï¿½}ï¿½kï¿½ï¿½
             yield return StartCoroutine(AnimateDoor(
                 insideRightDoor,
                 insideRightBlendShapeIndex,
@@ -339,7 +368,7 @@ public class ElevatorController : MonoBehaviour
                 insideRightCollider
             ));
 
-            // ¥ªªù«O«ùÃö³¬
+            // ï¿½ï¿½ï¿½ï¿½ï¿½Oï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             SetDoorWeight(
                 insideLeftDoor,
                 insideLeftBlendShapeIndex,
@@ -349,30 +378,30 @@ public class ElevatorController : MonoBehaviour
         }
     }
 
-    // ¹q±è²¾°Êµ{§Ç
+    // ï¿½qï¿½è²¾ï¿½Êµ{ï¿½ï¿½
     private IEnumerator MoveElevator(FloorData target)
     {
-        // ²¾°Ê«eÃö³¬¤ºªù¤Î¥~ªù
+        // ï¿½ï¿½ï¿½Ê«eï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î¥~ï¿½ï¿½
         yield return StartCoroutine(CloseAllDoorsTogether());
 
-        // °O¿ýªì©l¦ì¸m
+        // ï¿½Oï¿½ï¿½ï¿½ï¿½lï¿½ï¿½m
         Vector3 elevatorStart = elevatorBox.localPosition;
 
-        // Rope ªì©l BlendShape
+        // Rope ï¿½ï¿½l BlendShape
         float ropeStart = ropeSkinMesh.GetBlendShapeWeight(
             ropeBlendShapeIndex
         );
 
-        // °O¿ý¥|­Ó¥k¾¦½ü
+        // ï¿½Oï¿½ï¿½ï¿½|ï¿½Ó¥kï¿½ï¿½ï¿½ï¿½
         Vector3 rightGear1Start = rightGear1.localEulerAngles;
         Vector3 rightGear2Start = rightGear2.localEulerAngles;
         Vector3 rightGear3Start = rightGear3.localEulerAngles;
         Vector3 rightGear4Start = rightGear4.localEulerAngles;
 
-        // °O¿ý¥ª¾¦½ü
+        // ï¿½Oï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         Vector3 leftGearStart = leftGear.localEulerAngles;
 
-        // ¹q±è¥Ø¼Ð¦ì¸m
+        // ï¿½qï¿½ï¿½Ø¼Ð¦ï¿½m
         Vector3 elevatorTarget = new Vector3(
             elevatorStart.x,
             target.elevatorY,
@@ -381,7 +410,7 @@ public class ElevatorController : MonoBehaviour
 
         float elapsed = 0f;
 
-        // ¥­·Æ²¾°Ê
+        // ï¿½ï¿½ï¿½Æ²ï¿½ï¿½ï¿½
         while (elapsed < moveDuration)
         {
             elapsed += Time.deltaTime;
@@ -390,7 +419,7 @@ public class ElevatorController : MonoBehaviour
                 ? 1f
                 : Mathf.Clamp01(elapsed / moveDuration);
 
-            // ¹q±è²¾°Ê Y ¶b
+            // ï¿½qï¿½è²¾ï¿½ï¿½ Y ï¿½b
             elevatorBox.localPosition = Vector3.Lerp(
                 elevatorStart,
                 elevatorTarget,
@@ -403,35 +432,35 @@ public class ElevatorController : MonoBehaviour
                 Mathf.Lerp(ropeStart, target.ropeWeight, t)
             );
 
-            // ¥k¾¦½ü 1
+            // ï¿½kï¿½ï¿½ï¿½ï¿½ 1
             rightGear1.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear1Start.x, target.rightGearX, t),
                 0f,
                 -90f
             );
 
-            // ¥k¾¦½ü 2
+            // ï¿½kï¿½ï¿½ï¿½ï¿½ 2
             rightGear2.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear2Start.x, target.rightGearX, t),
                 0f,
                 -90f
             );
 
-            // ¥k¾¦½ü 3
+            // ï¿½kï¿½ï¿½ï¿½ï¿½ 3
             rightGear3.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear3Start.x, target.rightGearX, t),
                 0f,
                 -90f
             );
 
-            // ¥k¾¦½ü 4
+            // ï¿½kï¿½ï¿½ï¿½ï¿½ 4
             rightGear4.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear4Start.x, target.rightGearX, t),
                 0f,
                 -90f
             );
 
-            // ¥ª¾¦½ü Z ¶b
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Z ï¿½b
             leftGear.localEulerAngles = new Vector3(
                 0f,
                 90f,
@@ -441,7 +470,7 @@ public class ElevatorController : MonoBehaviour
             yield return null;
         }
 
-        // ½T«O³Ì«á¦ì¸m¥¿½T
+        // ï¿½Tï¿½Oï¿½Ì«ï¿½ï¿½mï¿½ï¿½ï¿½T
         elevatorBox.localPosition = elevatorTarget;
 
         ropeSkinMesh.SetBlendShapeWeight(
@@ -449,7 +478,7 @@ public class ElevatorController : MonoBehaviour
             target.ropeWeight
         );
 
-        // ¥|­Ó¥k¾¦½ü³Ì²×¨¤«×
+        // ï¿½|ï¿½Ó¥kï¿½ï¿½ï¿½ï¿½ï¿½Ì²×¨ï¿½ï¿½ï¿½
         rightGear1.localEulerAngles = new Vector3(
     target.rightGearX, 0f, -90f
 );
@@ -466,21 +495,21 @@ public class ElevatorController : MonoBehaviour
             target.rightGearX, 0f, -90f
         );
 
-        // ¥ª¾¦½ü³Ì²×¨¤«×
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì²×¨ï¿½ï¿½ï¿½
         leftGear.localEulerAngles = new Vector3(
             0f,
             90f,
             target.leftGearZ
         );
 
-        // ©è¹F«á¶}±Ò«ü©w¼Ó¼h¥~ªù
+        // ï¿½ï¿½Fï¿½ï¿½}ï¿½Ò«ï¿½ï¿½wï¿½Ó¼hï¿½~ï¿½ï¿½
         yield return StartCoroutine(OpenOutsideDoor(target));
 
-        // ¶}±Ò«ü©w¤è¦Vªº¤ºªù
+        // ï¿½}ï¿½Ò«ï¿½ï¿½wï¿½ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         yield return StartCoroutine(OpenInsideDoors(target.floor));
 
         moveCoroutine = null;
 
-        Debug.Log("¹q±è©è¹F " + target.floor + "F");
+        // Debug.Log("ï¿½qï¿½ï¿½ï¿½F " + target.floor + "F");
     }
 }

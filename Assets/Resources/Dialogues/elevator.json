@@ -6,12 +6,52 @@
       "prompt": "升降梯",
       "choices": [
         {
-          "text": "打開抽屜",
+          "text": "F4",
           "style": "interact",
           "actions": [
             {
               "type": "invoke_event",
-              "key": "open_drawer"
+              "key": "elevator_goto_floor4"
+            }
+          ]
+        },
+        {
+          "text": "F3",
+          "style": "interact",
+          "actions": [
+            {
+              "type": "invoke_event",
+              "key": "elevator_goto_floor3"
+            }
+          ]
+        },
+        {
+          "text": "F2",
+          "style": "interact",
+          "actions": [
+            {
+              "type": "invoke_event",
+              "key": "elevator_goto_floor2"
+            }
+          ]
+        },
+        {
+          "text": "F1",
+          "style": "interact",
+          "actions": [
+            {
+              "type": "invoke_event",
+              "key": "elevator_goto_floor1"
+            }
+          ]
+        },
+        {
+          "text": "B1",
+          "style": "interact",
+          "actions": [
+            {
+              "type": "invoke_event",
+              "key": "elevator_goto_floor0"
             }
           ]
         },

@@ -11,6 +11,7 @@ public class DialoguePresenter : MonoBehaviour
     [SerializeField] private ChoiceView inlineChoiceView;
     [SerializeField] private ChoiceView menuChoiceView;
     [SerializeField] private ChoiceView mediumChoiceView;
+    [SerializeField] private WorldDialogueView menuWorldView;
 
     [Header("Game Object Visual")]
     [SerializeField] private GamePlayHUD gamePlayHUD; // Player UI
@@ -19,6 +20,7 @@ public class DialoguePresenter : MonoBehaviour
 
     private IDialogueView currentView;
     private DialogueType currentType;
+    private Transform currentTarget;
     private bool choicePending;
     private Coroutine choiceRoutine;
 
@@ -49,9 +51,11 @@ public class DialoguePresenter : MonoBehaviour
 
     private void HandleDialogueOpened(DialogueType type, Transform target)
     {
+        CloseMenuView();
         if (currentView != null) HandleDialogueClosed();
 
         currentType = type;
+        currentTarget = target;
 
         if (type == DialogueType.Large)
         {
@@ -63,6 +67,10 @@ public class DialoguePresenter : MonoBehaviour
         {
             currentView = mediumView;
             mediumView.Open(target);
+        }
+        else if (type == DialogueType.Menu && menuWorldView != null)
+        {
+            menuWorldView.Open(target);
         }
     }
 
@@ -85,6 +93,7 @@ public class DialoguePresenter : MonoBehaviour
         var view = isMenu ? menuChoiceView
             : currentType == DialogueType.Medium ? mediumChoiceView
             : inlineChoiceView;
+        view.SetFollowTarget(currentTarget);
         view.Show(prompt, choices, OnChoiceSelected);
     }
 
@@ -112,6 +121,7 @@ public class DialoguePresenter : MonoBehaviour
     private void HandleDialogueClosed()
     {
         HideChoices();
+        CloseMenuView();
 
         if (currentType == DialogueType.Large)
         {
@@ -126,6 +136,11 @@ public class DialoguePresenter : MonoBehaviour
         currentView = null;
     }
 
+    private void CloseMenuView()
+    {
+        if (menuWorldView != null) menuWorldView.Close();
+    }
+
     private void HideChoices()
     {
         if (choiceRoutine != null)
@@ -136,6 +151,7 @@ public class DialoguePresenter : MonoBehaviour
         choicePending = false;
         inlineChoiceView.Hide();
         menuChoiceView.Hide();
+        mediumChoiceView.Hide();
     }
 
     private void HidePlayerUI()

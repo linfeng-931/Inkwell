@@ -87,6 +87,7 @@ public class DialogueManager : MonoBehaviour
     private bool CheckCondition(string condition)
     {
         if (string.IsNullOrEmpty(condition)) return true;
+        if (condition[0] == '!') return !CheckCondition(condition.Substring(1));
 
         var flags = SaveManager.Instance.CurrentSave.flags;
         if (flags.TryGetValue(condition, out bool isTrue))
@@ -188,7 +189,11 @@ public class DialogueManager : MonoBehaviour
 
     private void RequestChoices()
     {
-        var choices = currentPlayingDialogue.choices?.FindAll(c => CheckCondition(c.condition));
+        var choices = currentPlayingDialogue.choices?.FindAll(c =>
+        {
+            c.locked = !CheckCondition(c.condition);
+            return !c.locked || c.showLocked;
+        });
         if (choices == null || choices.Count == 0) return;
 
         awaitingChoice = true;
