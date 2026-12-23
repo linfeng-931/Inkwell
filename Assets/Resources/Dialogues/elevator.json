@@ -28,6 +28,7 @@
         {
           "text": "F2",
           "style": "interact",
+          "condition": "elevator_2f_unlocked", "showLocked": true, "lockedText": "2F (故障)",
           "actions": [
             {
               "type": "invoke_event",
