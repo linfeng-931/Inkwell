@@ -406,35 +406,35 @@ public class ElevatorController : MonoBehaviour
             // 睛近 1
             rightGear1.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear1Start.x, target.rightGearX, t),
-                rightGear1Start.y,
-                rightGear1Start.z
+                0f,
+                -90f
             );
 
             // 睛近 2
             rightGear2.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear2Start.x, target.rightGearX, t),
-                rightGear2Start.y,
-                rightGear2Start.z
+                0f,
+                -90f
             );
 
             // 睛近 3
             rightGear3.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear3Start.x, target.rightGearX, t),
-                rightGear3Start.y,
-                rightGear3Start.z
+                0f,
+                -90f
             );
 
             // 睛近 4
             rightGear4.localEulerAngles = new Vector3(
                 Mathf.LerpAngle(rightGear4Start.x, target.rightGearX, t),
-                rightGear4Start.y,
-                rightGear4Start.z
+                0f,
+                -90f
             );
 
             // オ睛近 Z 禸
             leftGear.localEulerAngles = new Vector3(
-                leftGearStart.x,
-                leftGearStart.y,
+                0f,
+                90f,
                 Mathf.LerpAngle(leftGearStart.z, target.leftGearZ, t)
             );
 
@@ -451,33 +451,25 @@ public class ElevatorController : MonoBehaviour
 
         // 睛近程沧à
         rightGear1.localEulerAngles = new Vector3(
-            target.rightGearX,
-            rightGear1Start.y,
-            rightGear1Start.z
-        );
+    target.rightGearX, 0f, -90f
+);
 
         rightGear2.localEulerAngles = new Vector3(
-            target.rightGearX,
-            rightGear2Start.y,
-            rightGear2Start.z
+            target.rightGearX, 0f, -90f
         );
 
         rightGear3.localEulerAngles = new Vector3(
-            target.rightGearX,
-            rightGear3Start.y,
-            rightGear3Start.z
+            target.rightGearX, 0f, -90f
         );
 
         rightGear4.localEulerAngles = new Vector3(
-            target.rightGearX,
-            rightGear4Start.y,
-            rightGear4Start.z
+            target.rightGearX, 0f, -90f
         );
 
         // オ睛近程沧à
         leftGear.localEulerAngles = new Vector3(
-            leftGearStart.x,
-            leftGearStart.y,
+            0f,
+            90f,
             target.leftGearZ
         );
 
