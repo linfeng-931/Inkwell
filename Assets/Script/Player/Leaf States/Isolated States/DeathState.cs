@@ -1,3 +1,4 @@
+using Live2D.Cubism.Rendering;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -38,7 +39,8 @@ public class DeathState : PlayerState
                 if(stateInfo.normalizedTime >= 0.8f)
                 {
                     manager.deadStartEffect.Play();
-                    
+                    manager.loadout.HidePlayer();
+                    manager.rig.linearVelocity = Vector3.zero;
                     stateStartTime = Time.unscaledTime;
                     stage++;
                 }
@@ -87,6 +89,7 @@ public class DeathState : PlayerState
 
                 if (elapsedTime >= manager.fadeOutWaitTime + 1.5f)
                 {
+                    manager.loadout.ShowPlayer();
                     manager.TransitionToState<RebornState>();
                 }
                 break;
