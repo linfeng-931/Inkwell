@@ -282,6 +282,11 @@ public class PlayerController : MonoBehaviour
     {
         if (isRidingElevator) return;
         currentState.FixedUpdate();
+
+        if (!CanMove)
+        {
+            rig.linearVelocity = new Vector3(0f, rig.linearVelocity.y, 0f);
+        }
     }
 
     /// <summary>
