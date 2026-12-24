@@ -1272,6 +1272,37 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 5111017992579210425, guid: 22ce0df6a28c9e84b80e49b94375fbb7, type: 3}
+--- !u!1 &120382884
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 120382885}
+  m_Layer: 0
+  m_Name: Spawn Point (7)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &120382885
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 120382884}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -18.09, y: 14.88, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 936431714}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &131261493
 GameObject:
   m_ObjectHideFlags: 0
@@ -10099,12 +10130,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e4b2ba2dc9659d4ea8d08f500d4c936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VineAttack
-  hazardRespawnPoint: {fileID: 0}
+  hazardRespawnPoint: {fileID: 120382885}
   damageAmount: 1
   fallDelayTime: 1
   fadeWaitTime: 1
   audioManager: {fileID: 0}
-  vineAtkClip: {fileID: 0}
+  vineAtkClip: {fileID: 8300000, guid: ec1f9a72374b253439aeddf10678983a, type: 3}
 --- !u!4 &739020662 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6909519680666539502, guid: 1107df74b22018b47836504419033199, type: 3}
@@ -11472,6 +11503,9 @@ Transform:
   - {fileID: 82478691}
   - {fileID: 505853580}
   - {fileID: 1353493745}
+  - {fileID: 1501774634}
+  - {fileID: 2106553542}
+  - {fileID: 120382885}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &939063884
@@ -12040,12 +12074,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e4b2ba2dc9659d4ea8d08f500d4c936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VineAttack
-  hazardRespawnPoint: {fileID: 0}
+  hazardRespawnPoint: {fileID: 1353493745}
   damageAmount: 1
   fallDelayTime: 1
   fadeWaitTime: 1
   audioManager: {fileID: 0}
-  vineAtkClip: {fileID: 0}
+  vineAtkClip: {fileID: 8300000, guid: ec1f9a72374b253439aeddf10678983a, type: 3}
 --- !u!65 &984778237
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -12079,12 +12113,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e4b2ba2dc9659d4ea8d08f500d4c936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VineAttack
-  hazardRespawnPoint: {fileID: 0}
+  hazardRespawnPoint: {fileID: 82478691}
   damageAmount: 1
   fallDelayTime: 1
   fadeWaitTime: 1
   audioManager: {fileID: 0}
-  vineAtkClip: {fileID: 0}
+  vineAtkClip: {fileID: 8300000, guid: ec1f9a72374b253439aeddf10678983a, type: 3}
 --- !u!65 &984778239
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -12118,12 +12152,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e4b2ba2dc9659d4ea8d08f500d4c936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VineAttack
-  hazardRespawnPoint: {fileID: 0}
+  hazardRespawnPoint: {fileID: 224498312}
   damageAmount: 1
   fallDelayTime: 1
   fadeWaitTime: 1
   audioManager: {fileID: 0}
-  vineAtkClip: {fileID: 0}
+  vineAtkClip: {fileID: 8300000, guid: ec1f9a72374b253439aeddf10678983a, type: 3}
 --- !u!65 &984778241
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19092,12 +19126,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e4b2ba2dc9659d4ea8d08f500d4c936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VineAttack
-  hazardRespawnPoint: {fileID: 0}
+  hazardRespawnPoint: {fileID: 551474285}
   damageAmount: 1
   fallDelayTime: 1
   fadeWaitTime: 1
   audioManager: {fileID: 0}
-  vineAtkClip: {fileID: 0}
+  vineAtkClip: {fileID: 8300000, guid: ec1f9a72374b253439aeddf10678983a, type: 3}
 --- !u!65 &1470980054
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19361,6 +19395,37 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 3778966540033176249, guid: 40cc98472682aa5419751510d86a9ef5, type: 3}
+--- !u!1 &1501774633
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1501774634}
+  m_Layer: 0
+  m_Name: Spawn Point (5)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1501774634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1501774633}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -17.86, y: 15.22, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 936431714}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &1517873969
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -26145,12 +26210,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e4b2ba2dc9659d4ea8d08f500d4c936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VineAttack
-  hazardRespawnPoint: {fileID: 0}
+  hazardRespawnPoint: {fileID: 505853580}
   damageAmount: 1
   fallDelayTime: 1
   fadeWaitTime: 1
   audioManager: {fileID: 0}
-  vineAtkClip: {fileID: 0}
+  vineAtkClip: {fileID: 8300000, guid: ec1f9a72374b253439aeddf10678983a, type: 3}
 --- !u!65 &2056901626
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -26470,6 +26535,37 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1 &2106553541
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2106553542}
+  m_Layer: 0
+  m_Name: Spawn Point (6)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2106553542
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106553541}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 35.95, y: 18.03, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 936431714}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2107991391
 GameObject:
   m_ObjectHideFlags: 0
