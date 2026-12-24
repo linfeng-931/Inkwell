@@ -30,23 +30,27 @@ public class DialogueManager : MonoBehaviour
     private Transform currentTarget;
 
     private Coroutine delayCoroutine;
+    private System.Action onDialogueCompleted;
 
     void Awake()
     {
         Instance = this;
     }
 
-    public void TryPlayDialogue(string targetId, DialogueType type = DialogueType.Large, Transform followTarget = null, bool fromTimeline = false, float delay = 0f)
+    public bool TryPlayDialogue(string targetId, DialogueType type = DialogueType.Large, Transform followTarget = null,
+        bool fromTimeline = false, float delay = 0f, System.Action onCompleted = null)
     {
-        isFromTimeline = fromTimeline;
+        if (!TryGetDialogue(targetId, out DialogueData data) || !CheckCondition(data.playCondition)) return false;
+        if (type == DialogueType.Small && smallDialogueView == null) return false;
 
-        if (TryGetDialogue(targetId, out DialogueData data))
+        if (type != DialogueType.Small)
         {
-            if (CheckCondition(data.playCondition))
-            {
-                ExecuteDialogue(data, type, followTarget, fromTimeline,delay);
-            }
+            isFromTimeline = fromTimeline;
+            onDialogueCompleted = onCompleted;
         }
+
+        ExecuteDialogue(data, type, followTarget, delay, onCompleted);
+        return true;
     }
 
     private bool TryGetDialogue(string targetId, out DialogueData data)
@@ -101,7 +105,7 @@ public class DialogueManager : MonoBehaviour
     /// start to play dialogue
     /// </summary>
     /// <param name="data"></param>
-    private void ExecuteDialogue(DialogueData data, DialogueType type, Transform followTarget, bool fromTimeline, float delay)
+    private void ExecuteDialogue(DialogueData data, DialogueType type, Transform followTarget, float delay, System.Action onCompleted)
     {
         if (delayCoroutine != null)
         {
@@ -109,23 +113,20 @@ public class DialogueManager : MonoBehaviour
             delayCoroutine = null;
         }
 
-        // small
         if (type == DialogueType.Small)
         {
-            if (smallDialogueView == null) return;
+            System.Action done = () =>
+            {
+                ExecuteDialogueActions(data);
+                onCompleted?.Invoke();
+            };
 
-            if (delay > 0f)
-                delayCoroutine = StartCoroutine(PlaySmallDelayed(data, followTarget, delay));
-            else
-                smallDialogueView.PlaySmallDialogue(followTarget, data.texts, () => ExecuteDialogueActions(data));
+            if (delay > 0f) delayCoroutine = StartCoroutine(PlaySmallDelayed(data, followTarget, delay, done));
+            else smallDialogueView.PlaySmallDialogue(followTarget, data.texts, () => done());
             return;
         }
 
-        // large and mid
-        if (smallDialogueView != null)
-        {
-            smallDialogueView.Close();
-        }
+        if (smallDialogueView != null) smallDialogueView.Close();
 
         if (!isFromTimeline)
         {
@@ -133,14 +134,8 @@ public class DialogueManager : MonoBehaviour
             GameEvent.OnInteractStateChanged.Invoke(true);
         }
 
-        if (delay > 0f)
-        {
-            delayCoroutine = StartCoroutine(ShowDialogueDelayed(data, type, followTarget, delay));
-        }
-        else
-        {
-            OpenDialogueUI(data, type, followTarget);
-        }
+        if (delay > 0f) delayCoroutine = StartCoroutine(ShowDialogueDelayed(data, type, followTarget, delay));
+        else OpenDialogueUI(data, type, followTarget);
     }
 
     private IEnumerator ShowDialogueDelayed(DialogueData data, DialogueType type, Transform followTarget, float delay)
@@ -150,11 +145,11 @@ public class DialogueManager : MonoBehaviour
         OpenDialogueUI(data, type, followTarget);
     }
 
-    private IEnumerator PlaySmallDelayed(DialogueData data, Transform followTarget, float delay)
+    private IEnumerator PlaySmallDelayed(DialogueData data, Transform followTarget, float delay, System.Action done)
     {
         yield return new WaitForSeconds(delay);
         delayCoroutine = null;
-        smallDialogueView.PlaySmallDialogue(followTarget, data.texts, () => ExecuteDialogueActions(data));
+        smallDialogueView.PlaySmallDialogue(followTarget, data.texts, () => done());
     }
 
     private void OpenDialogueUI(DialogueData data, DialogueType type, Transform followTarget)
@@ -237,20 +232,26 @@ public class DialogueManager : MonoBehaviour
 
     public void CompleteDialogue()
     {
-        // check if has any action after dialogue
-        ExecuteDialogueActions(currentPlayingDialogue);
+        if (currentPlayingDialogue == null) return;
+
+        var finished = currentPlayingDialogue;
+        var callback = onDialogueCompleted;
 
         currentPlayingDialogue = null;
+        onDialogueCompleted = null;
         currentLineIndex = 0;
         awaitingChoice = false;
 
-        // close ui
         GameEvent.OnDialogueClosed.Invoke();
 
-        if(!isFromTimeline){
+        if (!isFromTimeline)
+        {
             GameEvent.OnCutsceneStateChanged.Invoke(false);
             GameEvent.OnInteractStateChanged.Invoke(false);
         }
+
+        ExecuteDialogueActions(finished);
+        callback?.Invoke();
     }
 
     private void ExecuteDialogueActions(DialogueData data)

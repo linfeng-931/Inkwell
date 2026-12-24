@@ -15,6 +15,8 @@ public class DashState : PlayerState
 
     public override void Enter()
     {
+        GameEvent.OnPlayerDeath?.Invoke();
+        
         // init parameter about dash distance
         dashStartTime = Time.time;
         dashDirection = new Vector3(

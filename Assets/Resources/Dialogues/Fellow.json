@@ -2,62 +2,40 @@
   "dialogues": [
     {
       "id": "Fellow_firstEncounter",
-      "texts": ["啊啊啊啊啊啊啊!", "天啊!救救我!!"],
+      "texts": [
+        "呼~真是好險",
+        "原本以為你也要受困於此, 沒想到那支鋼筆如此鋒利",
+        "我曾在核心看過那支筆, 但一直都沒有人將它拔起",
+        "更別提前次大地震後我們一族退回了<b>色彩之原</b>並緊鎖大門......"
+      ],
       "choices": [
-        { "text": "你已經得救了", "nextId": "Fellow_firstEncounter_choice1-1" },
-        { "text": "小心身後!", "nextId": "Fellow_firstEncounter_choice1-2" }
+        { "text": "如何前往<b>色彩之原</b>", "nextId": "Fellow_firstEncounter_choice1-1" },
+        { "text": "喔", "nextId": "Fellow_firstEncounter_choice1-2" }
       ]
     },
     {
       "id": "Fellow_firstEncounter_choice1-1",
-      "texts": ["謝謝你，我是 Fellow", "你可以帶我回色彩之原嗎?"],
-      "choices": [
-        { "text": "可以啊", "nextId": "Fellow_firstEncounter_choice2-1" },
-        { "text": "不", "actions": [
-          { "type": "set_flag", "key": "Fellow_refused", "value": "true" },
-          { "type": "auto_save" }
-        ] }
+      "texts": [
+        "嗯......",
+        "雖然是很古老的傳說",
+        "但聽說當六芒星被連線之時色彩之源的大門將會開啟", 
+        "......",
+        "我該走了",
+        "電梯已經恢復運行, \n繼續<b>向上走</b>你將會到達你想去的地方",
+        "再次感謝你"
       ]
     },
     {
       "id": "Fellow_firstEncounter_choice1-2",
       "texts": [
-        "什麼 什麼 什麼 什麼 什麼?!!!",
-        "別嚇我啊......",
-        "回正事, 我是 Fellow",
-        "你可以帶我回色彩之原嗎?"
+        "你倒是回話"
       ],
       "choices": [
-        { "text": "可以啊", "nextId": "Fellow_firstEncounter_choice2-1" },
-        { "text": "不", "actions": [
-          { "type": "set_flag", "key": "Fellow_refused", "value": "true" },
-          { "type": "auto_save" }
-        ] }
+        { "text": "如何前往<b>色彩之原</b>", "nextId": "Fellow_firstEncounter_choice1-1" }
       ]
     },
     {
-      "id": "Fellow_firstEncounter_choice2-1",
-      "texts": ["太好了, 謝謝你!", "走吧，去色彩之原!"],
-      "actions": [
-        { "type": "set_flag", "key": "Fellow_refused", "value": "false" },
-        { "type": "set_flag", "key": "Fellow_follow", "value": "true" },
-        { "type": "auto_save" }
-      ]
-    },
-    {
-      "id": "Fellow_firstEncounter_choice2-2",
-      "texts": ["你改變主意了嗎?"],
-      "choices": [
-        { "text": "可以啊", "nextId": "Fellow_firstEncounter_choice2-1" },
-        { "text": "不" }
-      ]
-    },
-    {
-      "id": "Fellow_follow_talk",
-      "texts": ["走吧，去色彩之原!"]
-    },
-    {
-      "id": "Felow_findFelow",
+      "id": "Fellow_findFelow",
       "texts": ["啊啊啊啊啊啊啊!", "天啊! 救救我!!"]
     }
   ]

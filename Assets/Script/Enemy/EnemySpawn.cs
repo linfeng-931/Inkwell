@@ -4,7 +4,7 @@ public class EnemySpawn : MonoBehaviour
 {
     [SerializeField] private bool rebornOnSave;
     [SerializeField] private GameObject enemyPrefab;
-    [SerializeField] private GameObject currentEnemy;
+    public GameObject currentEnemy;
     [SerializeField] private EnemySpawnAnimation spawnAni;
 
     private bool isSpawning;
@@ -22,5 +22,11 @@ public class EnemySpawn : MonoBehaviour
     {
         currentEnemy = Instantiate(enemyPrefab, transform.position, transform.rotation, transform);
         isSpawning = false;
+    }
+
+    public void DestoryEnemy()
+    {
+        Debug.Log("destory");
+        Destroy(currentEnemy);
     }
 }

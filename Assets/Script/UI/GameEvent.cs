@@ -14,6 +14,7 @@ public static class GameEvent
     public static Action<bool> OnInteractStateChanged;
     public static Action OnPlayerReborn;
     public static Action<Transform> OnPlayerSave;
+    public static Action OnPlayerDeath;
 
     // Action<current, max>
     public static Action<int, int> OnHealthChanged;

@@ -15,11 +15,18 @@ public class DialogueTrigger : MonoBehaviour
 
     public void StartDialogue()
     {
-        if (endWatcher != null) endWatcher.Watch();
-        DialogueManager.Instance.TryPlayDialogue(
+        if (endWatcher != null && endWatcher.IsWatching) return;
+
+        bool watch = endWatcher != null && endWatcher.CanWatch;
+        if (watch) endWatcher.BeginWatching();
+
+        bool started = DialogueManager.Instance.TryPlayDialogue(
             targetDialogueId,
             dialogueType,
             followTarget != null ? followTarget : transform,
-            delay: delaySeconds);
+            delay: delaySeconds,
+            onCompleted: watch ? (System.Action)endWatcher.HandleDialogueCompleted : null);
+
+        if (!started && watch) endWatcher.CancelWatching();
     }
 }

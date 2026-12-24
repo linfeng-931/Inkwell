@@ -10,60 +10,28 @@ public class DialogueEndTrigger : MonoBehaviour
 
     public UnityEvent onDialogueEnded;
 
-    private bool isDialogueOpen;
-    private bool isWatching;
     private bool hasTriggered;
-    // private int armedFrame = -1;
 
-    private bool isArmed;
+    public bool IsWatching { get; private set; }
+    public bool CanWatch => !IsWatching && !(triggerOnce && hasTriggered);
 
-    private void OnEnable()
+    public void BeginWatching()
     {
-        GameEvent.OnDialogueOpened += HandleDialogueOpened;
-        GameEvent.OnDialogueClosed += HandleDialogueClosed;
+        IsWatching = true;
+        if (lockPlayerUntilEnded) PlayerLock.Lock(this);
     }
 
-    private void OnDisable()
+    public void CancelWatching()
     {
-        GameEvent.OnDialogueOpened -= HandleDialogueOpened;
-        GameEvent.OnDialogueClosed -= HandleDialogueClosed;
-        isDialogueOpen = false;
-        isWatching = false;
-        isArmed = false;
-        PlayerLock.UnlockAll(this);
+        IsWatching = false;
+        PlayerLock.Unlock(this);
     }
 
-    public void Watch()
+    public void HandleDialogueCompleted()
     {
-        if (isWatching || (triggerOnce && hasTriggered)) return;
+        if (!IsWatching) return;
 
-        if (isDialogueOpen)
-        {
-            BeginWatching();
-        }
-        else
-        {
-            isArmed = true;
-            // armedFrame = Time.frameCount;
-        }
-    }
-
-    private void HandleDialogueOpened(DialogueType type, Transform target)
-    {
-        isDialogueOpen = true;
-        if (!isWatching && isArmed)
-        {
-            isArmed = false;
-            BeginWatching();
-        }
-    }
-
-    private void HandleDialogueClosed()
-    {
-        isDialogueOpen = false;
-        if (!isWatching) return;
-
-        isWatching = false;
+        IsWatching = false;
         hasTriggered = true;
         StartCoroutine(InvokeAfterDelay());
     }
@@ -74,13 +42,12 @@ public class DialogueEndTrigger : MonoBehaviour
         else yield return new WaitForSeconds(delay);
 
         onDialogueEnded?.Invoke();
-
         PlayerLock.Unlock(this);
     }
 
-    private void BeginWatching()
+    private void OnDisable()
     {
-        isWatching = true;
-        if (lockPlayerUntilEnded) PlayerLock.Lock(this);
+        IsWatching = false;
+        PlayerLock.UnlockAll(this);
     }
 }

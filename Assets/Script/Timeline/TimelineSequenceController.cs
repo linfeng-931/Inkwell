@@ -8,6 +8,7 @@ public class TimelineSequenceController : MonoBehaviour, INotificationReceiver
     public Transform startPosition;
     public bool requireGrounded = true;
     [SerializeField] private bool triggerOnce = true;
+    [SerializeField] private bool playOnPlayerEnter = true;
     public PlayableDirector director;
     public UnityEvent onTimelineFinished;
 
@@ -20,6 +21,7 @@ public class TimelineSequenceController : MonoBehaviour, INotificationReceiver
 
     private void OnTriggerEnter(Collider other)
     {
+        if (!playOnPlayerEnter) return;
         if (hasTriggered && triggerOnce) return;
         if (other.CompareTag("Player"))
         {
