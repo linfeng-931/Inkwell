@@ -4,6 +4,10 @@ public class SaveState : GroundedState
 {
     private bool hasReachedTarget = false;
     private float stopDistance = 0.1f;
+
+    private float startTime; 
+    private float delayTime = 1.5f;
+    private int step = 0;
     
     public SaveState(PlayerController manager) : base(manager) { }
 
@@ -31,10 +35,32 @@ public class SaveState : GroundedState
         }
         else
         {
-            AnimatorStateInfo stateInfo = manager.animator2.GetCurrentAnimatorStateInfo(0);
-            if (stateInfo.shortNameHash == PlayerAnimateHash.Saving && stateInfo.normalizedTime >= 1.0f)
+            switch (step)
             {
-                manager.TransitionToState<IdleState>();
+                case 0:
+                    AnimatorStateInfo stateInfo = manager.animator2.GetCurrentAnimatorStateInfo(0);
+                    if (stateInfo.shortNameHash == PlayerAnimateHash.Saving && stateInfo.normalizedTime >= 0.9f)
+                    {
+                        step = 1;
+                        startTime = Time.time;
+                        manager.animator2.speed = 0;
+                    }
+                break;
+                case 1:
+                    if (Time.time >= startTime + delayTime)
+                    {
+                        step = 2;
+                        manager.animator2.speed = 1;
+                        manager.animator2.Play(PlayerAnimateHash.SavingEnd, 0, 0f);
+                    }
+                break;
+                case 2:
+                    AnimatorStateInfo stateInfo2 = manager.animator2.GetCurrentAnimatorStateInfo(0);
+                    if (stateInfo2.shortNameHash == PlayerAnimateHash.SavingEnd && stateInfo2.normalizedTime >= 1.0f)
+                    {
+                        manager.TransitionToState<IdleState>();
+                    }
+                break;
             }
         }
     }
